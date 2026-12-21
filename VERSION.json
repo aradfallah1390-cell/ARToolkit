@@ -1,0 +1,29 @@
+{
+  "product": "ARcalculator",
+  "version": "14.0.3",
+  "display_name": "ARcalculator V14.0.3",
+  "web": "PWA",
+  "web_ui": "JavaScript application modules with HTML/CSS shell",
+  "features": [
+    "math education",
+    "scientific calculator",
+    "exact and symbolic math",
+    "grade 8 exam builder",
+    "conceptual geometry exams",
+    "annotated 2D geometry",
+    "analytic geometry",
+    "solid geometry",
+    "hypercube projection",
+    "magic squares",
+    "local OCR bridge",
+    "handwritten math formula OCR (experimental)",
+    "teacher materials and PDF sources",
+    "statistics",
+    "number theory",
+    "unit conversions",
+    "subtle optional interface sound effects"
+  ],
+  "ocr_note": "Printed text recognition uses Tesseract through optional local companion service. pix2tex is for mathematical formula images and experimental handwriting only; it is not Persian freeform handwriting OCR. Typed-expression solving runs in browser JavaScript.",
+  "sound_note": "No Soundboard, music studio, ambience, metronome or file player. Only optional low-volume UI feedback effects.",
+  "release_date": "2026-12-20"
+}
