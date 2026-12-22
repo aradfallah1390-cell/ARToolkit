@@ -8,8 +8,11 @@
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-<meta name="description" content="ARcalculator؛ محیط فارسی محاسبه، آموزش، هندسه، آزمون‌سازی و ابزارهای ریاضی.">
-<title>ARcalculator V14 | آموزش و ابزارهای ریاضی</title>
+<meta name="description" content="ARcalculator؛ یک محیط فارسی و واکنش‌گرا برای محاسبه، آموزش، هندسه، آزمون‌سازی و OCR در مرورگر.">
+<meta name="color-scheme" content="dark">
+<meta property="og:title" content="ARcalculator | آموزش و ابزارهای ریاضی">
+<meta property="og:description" content="یک سایت برای گوشی و رایانه؛ یک آدرس، یک نسخه، همهٔ ابزارهای ریاضی.">
+<title>ARcalculator | محیط یکپارچهٔ ریاضی</title>
 <style>
 :root{--bg:#101114;--panel:#1b1c21;--panel2:#24262c;--red:#ff526b;--yellow:#ffd36f;--text:#f4f4f0;--muted:#d0d5df;--line:#687386;--green:#76d6a5;--radius:18px;--shadow:0 18px 50px #0007}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(circle at 85% -10%,#4a181b 0,transparent 35%),var(--bg);color:var(--text);font-family:Tahoma,"Segoe UI",sans-serif;line-height:1.75}button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
@@ -17,7 +20,7 @@
 main{max-width:1500px;margin:auto;padding:28px clamp(14px,4vw,48px) 70px}.view{display:none;animation:fade .24s ease}.view.active{display:block}@keyframes fade{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}.hero{position:relative;overflow:hidden;display:grid;grid-template-columns:1.2fr .8fr;gap:30px;align-items:center;padding:clamp(24px,5vw,58px);border:1px solid #6c272a;border-radius:28px;background:linear-gradient(120deg,#241719,#1b1c21 62%,#33220d);box-shadow:var(--shadow)}.eyebrow{color:var(--yellow);font-weight:800;font-size:12px;letter-spacing:1px}.hero h1{font-size:clamp(30px,5vw,58px);line-height:1.25;margin:12px 0}.hero h1 span{color:var(--yellow)}.hero p{color:#d0d0d0;max-width:680px}.hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}.hero-art{min-height:250px;display:grid;place-items:center;position:relative}.orbit{width:min(310px,70vw);aspect-ratio:1;border:1px solid #ffc92866;border-radius:50%;display:grid;place-items:center;position:relative;animation:spin 24s linear infinite}.orbit:before,.orbit:after{content:"";position:absolute;border:1px solid #e5393566;border-radius:50%;inset:15%;transform:rotateX(65deg)}.orbit:after{inset:28%;transform:rotateY(65deg)}.orbit-core{width:42%;aspect-ratio:1;border-radius:28%;transform:rotate(45deg);background:linear-gradient(135deg,var(--yellow),var(--red));box-shadow:0 0 70px #e5393566;display:grid;place-items:center}.orbit-core b{transform:rotate(-45deg);font-size:44px;color:#141414}@keyframes spin{to{transform:rotate(360deg)}}.hero-badge{position:absolute;background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:8px 12px;font-size:12px;box-shadow:var(--shadow)}.hero-badge.one{top:12%;right:0}.hero-badge.two{bottom:8%;left:0}.stats,.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0 28px}.stat,.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px}.stat strong{display:block;font-size:25px;color:var(--yellow)}.stat span{font-size:12px;color:var(--muted)}.section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:30px 0 14px}.section-head h2{margin:0;font-size:clamp(20px,3vw,28px)}.section-head p{margin:3px 0 0;color:var(--muted);font-size:13px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.card{transition:.18s;cursor:pointer;min-height:150px}.card:hover{transform:translateY(-3px);border-color:#9c4a4b}.card .icon{width:42px;height:42px;display:grid;place-items:center;border-radius:13px;background:#e5393520;color:var(--yellow);font-size:21px;margin-bottom:12px}.card h3{margin:0 0 5px}.card p{margin:0;color:var(--muted);font-size:13px}.card .tag{display:inline-block;margin-top:10px;font-size:11px;color:var(--yellow);background:#ffc92814;border:1px solid #ffc92833;padding:3px 8px;border-radius:20px}
 .page-title{margin:4px 0 5px;font-size:clamp(24px,4vw,36px)}.page-subtitle{margin:0 0 22px;color:var(--muted)}.two-col{display:grid;grid-template-columns:minmax(0,1fr) minmax(270px,.68fr);gap:16px;align-items:start}.stack{display:grid;gap:14px}.field{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted)}input,select{background:#121318;color:var(--text);border:1px solid var(--line);border-radius:11px;padding:11px 12px;min-width:0}input:focus,select:focus{border-color:var(--yellow);outline:none}.input-row{display:flex;gap:8px;align-items:center}.input-row input{flex:1}.result{padding:14px;border-radius:12px;background:#111216;border:1px solid var(--line);min-height:55px;direction:ltr;text-align:left;overflow-wrap:anywhere}.formula{font-size:17px;color:var(--yellow);direction:ltr;text-align:center;padding:14px;border-radius:12px;background:#101114;border:1px solid #ffc92855;margin:10px 0}.muted{color:var(--muted)}.tip-list{display:grid;gap:9px}.tip{border:1px solid var(--line);background:#18191e;border-radius:12px;padding:11px}.tip b{color:var(--yellow)}
 .lesson-filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.lesson-filters input{flex:1;min-width:220px}.lesson-filters select{min-width:180px}.lesson-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.lesson-card{border:1px solid var(--line);background:var(--panel);padding:16px;border-radius:15px;cursor:pointer;text-align:right;color:var(--text)}.lesson-card:hover,.lesson-card.active{border-color:var(--yellow);background:#29251a}.lesson-card strong{display:block}.lesson-card small{color:var(--muted)}.lesson-detail{margin-top:16px}.lesson-detail h3{color:var(--yellow);margin:0}.step-visual{margin:14px 0;background:#111216;border:1px solid var(--line);border-radius:15px;padding:14px;min-height:140px}.steps-track{display:flex;align-items:center;gap:7px;direction:ltr;margin:16px auto;width:90%}.step-dot{height:13px;width:13px;border-radius:50%;background:#46474d;position:relative;flex:0 0 auto}.step-dot.done{background:var(--yellow)}.step-dot.current{background:var(--red);height:18px;width:18px;box-shadow:0 0 0 5px #e5393530}.track-line{height:3px;background:#45464c;flex:1}.step-caption{color:var(--muted);font-size:13px}.root-scale{position:relative;margin:25px 6% 6px;height:50px;border-bottom:4px solid #56575e;direction:ltr}.root-tick{position:absolute;bottom:-8px;width:2px;height:18px;background:var(--muted)}.root-tick span{position:absolute;top:20px;left:-10px;color:var(--muted);font-size:11px}.root-marker{position:absolute;bottom:-9px;width:16px;height:16px;border-radius:50%;background:var(--red);transform:translateX(-50%);box-shadow:0 0 0 5px #e5393533}.lesson-step-text{margin-top:12px;border-right:3px solid var(--yellow);padding:9px 12px;background:#ffc92810;border-radius:8px}.lesson-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.lesson-body{color:#ddd;line-height:2}.lesson-body .formula{font-size:15px}.quiz-question{font-size:22px;font-weight:800;color:var(--yellow);padding:18px;text-align:center}.good{color:var(--green)}.bad{color:#ff8585}
-.canvas-wrap{background:#101114;border:1px solid var(--line);border-radius:15px;overflow:hidden}.canvas-tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.canvas-tools .btn.active{background:var(--yellow);color:#111;border-color:var(--yellow)}canvas{display:block;width:100%;height:460px;touch-action:pan-y}#geometryCanvas{touch-action:none}.table-scroll{overflow:auto;max-height:620px;border:1px solid var(--line);border-radius:12px;background:#111216}.magic-table{border-collapse:collapse;direction:ltr;margin:auto}.magic-table th,.magic-table td{border:1px solid #40526b;text-align:center;min-width:calc(var(--magic-cell,44px) * .86);width:var(--magic-cell,44px);height:var(--magic-cell,44px);padding:2px 4px;font-variant-numeric:tabular-nums;white-space:nowrap}.magic-table th{position:sticky;top:0;background:#172a40;color:#ffd36f;z-index:2;font-weight:800}.magic-table th:first-child{left:0;z-index:3}.magic-table td{color:#f4f7fc;font-weight:700;background:#17283e}.magic-table tr:nth-child(even) td{background:#1c314b}.magic-table td.diagonal{background:#324a62}.magic-table td.invalid{background:#5b2630;color:#fff}.magic-table td:focus{outline:2px solid #ffd36f;outline-offset:-2px;background:#344c67}.magic-summary{border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--muted);background:#101d30;line-height:1.9}.magic-view-controls{max-width:760px}.ui-sound-label{display:flex;align-items:center;gap:6px;white-space:nowrap;color:var(--muted);font-size:12px}.ui-sound-label input{accent-color:var(--yellow)}.question-diagram-wrap{padding:10px;border:1px solid var(--line);border-radius:14px;background:#0e1a2c;display:flex;justify-content:center}.question-diagram{max-width:560px;width:100%;height:auto}.tools-shortcuts{grid-template-columns:repeat(4,minmax(0,1fr));margin:12px 0}.magic-table tr:nth-child(even){background:#1b1c21}.magic-table td:focus{outline:2px solid var(--yellow);outline-offset:-2px;background:#2c2313}.magic-status{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0;color:var(--yellow)}.geo-preview-layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(230px,.9fr);gap:12px;align-items:center}.geo-preview{background:#121318;border:1px solid var(--line);border-radius:15px;padding:12px;min-width:0}.geo-preview svg{width:100%;height:auto;max-height:310px;display:block}.geo-preview .shape-line{fill:none;stroke:var(--yellow);stroke-width:3;stroke-linejoin:round}.geo-preview .shape-fill{fill:#ffc92812;stroke:var(--yellow);stroke-width:3;stroke-linejoin:round}.geo-preview .guide{stroke:#d0d5df;stroke-width:1.6;stroke-dasharray:6 5;fill:none}.geo-preview .measure{fill:var(--yellow);font-size:15px;font-weight:700;text-anchor:middle}.geo-preview .shape-name{fill:var(--text);font-size:16px;font-weight:800;text-anchor:middle}.geo-preview-note{background:#15171d;border:1px solid var(--line);border-radius:12px;padding:14px;color:var(--muted);font-size:13px;line-height:2}.geo-preview-note strong{color:var(--yellow)}@media(max-width:700px){.geo-preview-layout{grid-template-columns:1fr}.geo-preview svg{max-height:260px}}.notice{border-right:3px solid var(--red);padding:11px 13px;background:#e5393510;border-radius:8px;color:#ddd;font-size:13px}.footer{border-top:1px solid var(--line);margin-top:46px;padding-top:20px;color:var(--muted);font-size:12px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.canvas-wrap{background:#101114;border:1px solid var(--line);border-radius:15px;overflow:hidden}.canvas-tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.canvas-tools .btn.active{background:var(--yellow);color:#111;border-color:var(--yellow)}canvas{display:block;width:100%;height:460px;touch-action:pan-y}#geometryCanvas{touch-action:none}.table-scroll{overflow:auto;max-height:620px;border:1px solid var(--line);border-radius:12px;background:#111216}.magic-table{border-collapse:collapse;direction:ltr;margin:auto}.magic-table th,.magic-table td{border:1px solid #40526b;text-align:center;min-width:calc(var(--magic-cell,44px) * .86);width:var(--magic-cell,44px);height:var(--magic-cell,44px);padding:2px 4px;font-variant-numeric:tabular-nums;white-space:nowrap}.magic-table th{position:sticky;top:0;background:#172a40;color:#ffd36f;z-index:2;font-weight:800}.magic-table th:first-child{left:0;z-index:3}.magic-table td{color:#f4f7fc;font-weight:700;background:#17283e}.magic-table tr:nth-child(even) td{background:#1c314b}.magic-table td.diagonal{background:#324a62}.magic-table td.invalid{background:#5b2630;color:#fff}.magic-table td:focus{outline:2px solid #ffd36f;outline-offset:-2px;background:#344c67}.magic-summary{border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--muted);background:#101d30;line-height:1.9}.magic-view-controls{max-width:760px}.question-diagram-wrap{padding:10px;border:1px solid var(--line);border-radius:14px;background:#0e1a2c;display:flex;justify-content:center}.question-diagram{max-width:560px;width:100%;height:auto}.tools-shortcuts{grid-template-columns:repeat(4,minmax(0,1fr));margin:12px 0}.magic-table tr:nth-child(even){background:#1b1c21}.magic-table td:focus{outline:2px solid var(--yellow);outline-offset:-2px;background:#2c2313}.magic-status{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0;color:var(--yellow)}.geo-preview-layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(230px,.9fr);gap:12px;align-items:center}.geo-preview{background:#121318;border:1px solid var(--line);border-radius:15px;padding:12px;min-width:0}.geo-preview svg{width:100%;height:auto;max-height:310px;display:block}.geo-preview .shape-line{fill:none;stroke:var(--yellow);stroke-width:3;stroke-linejoin:round}.geo-preview .shape-fill{fill:#ffc92812;stroke:var(--yellow);stroke-width:3;stroke-linejoin:round}.geo-preview .guide{stroke:#d0d5df;stroke-width:1.6;stroke-dasharray:6 5;fill:none}.geo-preview .measure{fill:var(--yellow);font-size:15px;font-weight:700;text-anchor:middle}.geo-preview .shape-name{fill:var(--text);font-size:16px;font-weight:800;text-anchor:middle}.geo-preview-note{background:#15171d;border:1px solid var(--line);border-radius:12px;padding:14px;color:var(--muted);font-size:13px;line-height:2}.geo-preview-note strong{color:var(--yellow)}@media(max-width:700px){.geo-preview-layout{grid-template-columns:1fr}.geo-preview svg{max-height:260px}}.notice{border-right:3px solid var(--red);padding:11px 13px;background:#e5393510;border-radius:8px;color:#ddd;font-size:13px}.footer{border-top:1px solid var(--line);margin-top:46px;padding-top:20px;color:var(--muted);font-size:12px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 @media(max-width:950px){.hero{grid-template-columns:1fr}.hero-art{min-height:200px}.grid,.lesson-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.two-col{grid-template-columns:1fr}.top-status{display:none}}
 @media(max-width:620px){.topbar{align-items:flex-start;flex-wrap:wrap;gap:8px}.nav{order:3;flex-basis:100%}.brand{font-size:14px}.hero{padding:24px}.hero-art{min-height:170px}.stats,.stats-grid{grid-template-columns:repeat(2,1fr)}.grid,.lesson-grid{grid-template-columns:1fr}.stat{padding:13px}.stat strong{font-size:21px}main{padding-top:16px}.section-head{align-items:start;flex-direction:column}canvas{height:340px}.magic-table th,.magic-table td{font-size:11px;padding:1px}}
 
@@ -26,7 +29,7 @@ main{max-width:1500px;margin:auto;padding:28px clamp(14px,4vw,48px) 70px}.view{d
 @media(max-width:560px){.coordinate-inputs{grid-template-columns:repeat(2,minmax(0,1fr))}.hero-icon{width:220px}.geo-solution{padding:9px}}
 
 
-/* بازطراحی دیداری نسخهٔ ۱۴ */
+/* بازطراحی دیداری نسخهٔ ۱۵ */
 :root{--bg:#0a1020;--panel:#111b2d;--panel2:#1a2940;--red:#ff5b78;--yellow:#ffd36f;--text:#f2f6ff;--muted:#c1cee2;--line:#394b66;--green:#73e0b0;--cyan:#61d5e8;--radius:20px;--shadow:0 18px 48px #02061799}
 body{background:radial-gradient(ellipse at 82% -12%,#193956 0,transparent 34%),radial-gradient(ellipse at 5% 38%,#3b1b38 0,transparent 28%),var(--bg)}
 .topbar{background:#0a1020ed;border-bottom-color:#344760}.brand-mark{background:linear-gradient(145deg,#ff647e,#cb2852 54%,#5f4ad8);box-shadow:0 7px 24px #ff526b44}
@@ -41,16 +44,55 @@ input,select,textarea,.result{background:#0b1526;border-color:#455a78}.lesson-ca
 body{background:radial-gradient(circle at 82% -10%,#15334a 0,transparent 34%),var(--bg);font-family:Vazirmatn,Tahoma,"Segoe UI",sans-serif}
 .topbar{background:#0b1423ee;border-bottom-color:#2b425e;gap:12px}.brand small{letter-spacing:0;font-size:10px}.nav button,.btn{background:linear-gradient(135deg,#203752,#172a41);border-color:#3b536f}.nav button:hover,.nav button.active,.btn:hover{border-color:var(--cyan);background:#17445a}.btn.primary{background:linear-gradient(135deg,#ed637b,#d94668);border-color:#ed637b}.btn.yellow{background:linear-gradient(135deg,#ffe5a0,#f4c25c);color:#182337;border-color:#f4c25c}
 .hero{border-color:#34516d;background:linear-gradient(120deg,#102b43,#182742 65%,#30213b)}.hero p{color:#d2deeb}.hero-icon{filter:drop-shadow(0 16px 30px #040812aa)}.hero-badge{background:#172a42;border-color:#425c7a}.card,.panel,.stat{background:linear-gradient(145deg,#142740,#101d30);border-color:#354d69}.card:hover{border-color:var(--cyan);box-shadow:0 14px 32px #02061788}.card .icon{background:#1b4058;color:#8bd5e7}.result,.formula,.step-visual,.geo-preview,.canvas-wrap,.table-scroll{background:#0d192a;border-color:#3a526e}.lesson-card{background:linear-gradient(145deg,#142740,#101d30)}.lesson-card:hover,.lesson-card.active{background:#1d344c;border-color:var(--cyan)}input,select,textarea{background:#0d192a;border-color:#415a77;color:#f3f6fb}.notice{background:#1a3048;border-right-color:var(--cyan);color:#d4dfeb}.formula{color:#f5d38a}.hero .eyebrow{color:#f3d28a}.quiz-question{color:#f2d18a}.good{color:#7fe0b0}.bad{color:#ff929d}
-.ui-sound-label{border:1px solid #3a526e;border-radius:10px;padding:7px 9px;background:#13243a}.magic-table{margin:0 auto}.magic-table td{cursor:text}.magic-table td.invalid{outline:2px solid #d65368}.magic-table th:first-child{position:sticky;left:0}.tools-shortcuts{grid-template-columns:repeat(4,minmax(0,1fr))}.question-diagram-wrap svg{max-height:300px}.brand-icon{border-color:#526c8d}.hero-icon{border-color:#526c8d}
+.magic-table{margin:0 auto}.magic-table td{cursor:text}.magic-table td.invalid{outline:2px solid #d65368}.magic-table th:first-child{position:sticky;left:0}.tools-shortcuts{grid-template-columns:repeat(4,minmax(0,1fr))}.question-diagram-wrap svg{max-height:300px}.brand-icon{border-color:#526c8d}.hero-icon{border-color:#526c8d}
 @media(max-width:950px){.tools-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:620px){.tools-shortcuts{grid-template-columns:1fr}.ui-sound-label{font-size:11px}}
+@media(max-width:620px){.tools-shortcuts{grid-template-columns:1fr}}
 
-.field textarea[dir="auto"]{text-align:start;unicode-bidi:plaintext;line-height:2;font-family:Tahoma,"Vazirmatn",sans-serif}
+
+/* V15: یک رابط واحد، با رفتار تطبیقی واقعی */
+:root{--surface-glass:rgba(25,31,43,.82);--edge-soft:rgba(177,196,222,.16);--glow-red:rgba(255,82,107,.22);--glow-gold:rgba(255,211,111,.15)}
+body{background:radial-gradient(ellipse at 12% 2%,rgba(255,82,107,.10),transparent 30%),radial-gradient(ellipse at 88% 18%,rgba(255,211,111,.08),transparent 28%),linear-gradient(145deg,#0b0d12,#11151f 56%,#0d1017);background-attachment:fixed}
+.topbar{border-bottom-color:rgba(153,170,196,.2);box-shadow:0 12px 36px rgba(0,0,0,.2)}
+.brand-mark,.brand-icon{box-shadow:0 8px 26px rgba(255,82,107,.22)}
+.nav button{background:linear-gradient(145deg,rgba(42,48,61,.96),rgba(25,31,42,.96));border-color:rgba(155,174,205,.18);box-shadow:inset 0 1px rgba(255,255,255,.04);font-size:12px}
+.nav button.active{box-shadow:0 7px 22px var(--glow-red),inset 0 1px rgba(255,255,255,.18)}
+.hero{background:radial-gradient(circle at 85% 50%,rgba(255,211,111,.11),transparent 28%),linear-gradient(125deg,#2c181f 0%,#1a202c 55%,#20202a 100%);border-color:rgba(255,115,128,.34);box-shadow:0 26px 70px rgba(0,0,0,.32),inset 0 1px rgba(255,255,255,.05)}
+.hero:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.025) 50%,transparent 65%)}
+.card,.panel,.stat{background:linear-gradient(145deg,rgba(34,39,50,.98),rgba(22,27,37,.98));border-color:var(--edge-soft);box-shadow:0 12px 32px rgba(0,0,0,.18),inset 0 1px rgba(255,255,255,.035)}
+.card{position:relative;overflow:hidden}.card:before{content:"";position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,transparent,var(--red),var(--yellow),transparent);opacity:0;transition:opacity .2s}.card:hover{transform:translateY(-4px);border-color:rgba(255,211,111,.42);box-shadow:0 18px 42px rgba(0,0,0,.28),0 0 24px rgba(255,82,107,.08)}.card:hover:before{opacity:1}
+.btn{background:linear-gradient(145deg,#303949,#222a38);border-color:rgba(165,184,213,.24);box-shadow:0 5px 14px rgba(0,0,0,.16),inset 0 1px rgba(255,255,255,.055)}.btn:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(255,82,107,.2)}.btn:active{transform:translateY(0) scale(.985)}
+input,select,textarea{background:rgba(12,16,24,.92);border-color:rgba(159,178,205,.25);box-shadow:inset 0 2px 8px rgba(0,0,0,.12)}
+.page-title{letter-spacing:-.3px}.page-subtitle{max-width:1000px;line-height:2;color:#bdc8d8}
+.canvas-wrap,.geo-preview,.table-scroll{border-color:rgba(168,190,222,.22);box-shadow:inset 0 1px rgba(255,255,255,.035),0 14px 34px rgba(0,0,0,.2)}
+img{max-width:100%;height:auto}.brand-icon,.hero-icon{object-fit:contain;display:block}.hero-icon{filter:drop-shadow(0 16px 30px rgba(255,82,107,.22))}
+.nav button,.btn,.card,.lesson-card,a{cursor:pointer}
+.mobile-dock{display:none}
+.cursor-aura{position:fixed;z-index:9999;left:0;top:0;width:25px;height:25px;border:1px solid rgba(255,211,111,.9);border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);opacity:0;transition:width .18s,height .18s,background .18s,border-color .18s,opacity .18s;mix-blend-mode:screen}
+.cursor-aura.is-visible{opacity:.9}.cursor-aura.is-hover{width:42px;height:42px;background:rgba(255,82,107,.12);border-color:#ff8292}.cursor-aura:after{content:"";position:absolute;left:50%;top:50%;width:4px;height:4px;background:var(--yellow);border-radius:50%;transform:translate(-50%,-50%)}
+@media (hover:hover) and (pointer:fine){button,a,.card,.lesson-card,[role=button]{cursor:pointer}.cursor-aura{display:block}}
+@media (max-width:950px){.topbar{gap:12px}.nav{min-width:0}.top-status{display:none}.two-col{grid-template-columns:1fr}.grid,.lesson-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:700px){
+ body{background:linear-gradient(165deg,#0c1019,#11151f 60%,#0b0e14);padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+ .topbar{position:sticky;top:0;display:grid;grid-template-columns:1fr auto;align-items:center;padding:9px 12px;gap:8px;background:rgba(12,15,22,.94);backdrop-filter:blur(20px)}
+ .brand{font-size:14px}.brand-mark{width:36px;height:36px}.nav{grid-column:1/-1;order:unset;display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;gap:6px;padding:2px 0 5px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}.nav button{flex:0 0 auto;padding:8px 11px;font-size:11px;scroll-snap-align:start}
+ #installAppBtn{grid-column:2;grid-row:1;padding:7px 10px;min-height:36px;font-size:11px}
+ main{padding:14px 12px 30px;max-width:100%;width:100%}.view{min-width:0}.hero{grid-template-columns:1fr;padding:20px 17px;border-radius:20px;gap:6px}.hero h1{font-size:clamp(28px,8vw,40px)}.hero p{font-size:13px;line-height:1.9}.hero-art{min-height:132px}.orbit{width:min(185px,48vw)}.hero-badge{font-size:10px;padding:6px 8px}.stats,.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0 22px}.stat,.card,.panel{padding:13px;border-radius:15px}.stat{min-width:0}.stat strong{font-size:20px}.stat span{font-size:11px;line-height:1.6}.grid,.lesson-grid{grid-template-columns:1fr;gap:9px}.card{min-height:unset}.card .icon{width:36px;height:36px;margin-bottom:8px}
+ .section-head{display:block;margin:22px 0 11px}.section-head p{line-height:1.8}.page-title{font-size:25px}.page-subtitle{font-size:12px;line-height:1.95;margin-bottom:15px}
+ .two-col,.geo-preview-layout,.solid-layout{grid-template-columns:minmax(0,1fr);gap:10px}.panel.stack{gap:10px}.input-row{flex-wrap:wrap;align-items:stretch}.input-row>*{min-width:0}.input-row .field{flex:1 1 145px}.input-row .btn{flex:1 1 auto}.field{font-size:12px}.field input,.field select{width:100%;min-height:44px}.btn{min-height:44px;padding:10px 12px;font-size:12px}.canvas-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.canvas-tools .btn{width:100%;white-space:normal}.lesson-filters{display:grid;grid-template-columns:1fr}.lesson-filters input,.lesson-filters select{min-width:0;width:100%;min-height:44px}
+ canvas{height:300px;max-width:100%}#hypercubeCanvas{height:290px}.handwriting-board canvas{height:180px}.table-scroll{max-width:100%;max-height:58vh;overscroll-behavior:contain}.magic-view-controls{max-width:100%}.magic-table th,.magic-table td{font-size:10px}.formula{font-size:14px;overflow-x:auto}.result{font-size:13px}
+ #webKeypadToggle{bottom:88px!important;right:12px!important;font-size:11px;padding:8px 11px;min-height:40px}#webMathKeypad{bottom:136px!important;right:10px!important;width:calc(100vw - 20px)!important}
+ .mobile-dock{position:fixed;z-index:30;left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:7px;border:1px solid rgba(184,198,219,.18);border-radius:18px;background:rgba(17,22,32,.94);backdrop-filter:blur(22px);box-shadow:0 15px 40px rgba(0,0,0,.45)}
+ .mobile-dock button{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 2px;border:0;border-radius:12px;background:transparent;color:#aebbd0;font-size:9px;white-space:nowrap;min-height:48px}.mobile-dock button .dock-icon{font-size:17px;line-height:1.2}.mobile-dock button.active{background:linear-gradient(145deg,rgba(255,82,107,.22),rgba(255,211,111,.09));color:#ffe0a2;box-shadow:inset 0 0 0 1px rgba(255,211,111,.18)}
+ .footer{margin-top:24px;padding-bottom:8px}.top-status{display:none}
+}
+@media (max-width:380px){main{padding-left:9px;padding-right:9px}.hero{padding:16px 13px}.stats,.stats-grid{gap:6px}.mobile-dock{left:6px;right:6px}.mobile-dock button{font-size:8px}.nav button{font-size:10px;padding:7px 9px}}
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}.cursor-aura{display:none!important}}
+
 </style>
 </head>
 <body>
 <header class="topbar">
-  <div class="brand"><img class="brand-icon" src="icons/icon-192.png" alt=""><div>ARcalculator<small>محاسبه و آموزش ریاضی · نسخهٔ ۱۴</small></div></div>
+  <div class="brand"><img class="brand-icon" src="icons/icon-192.png" alt=""><div>ARcalculator<small>محاسبه و آموزش ریاضی · نسخهٔ ۱۵</small></div></div>
   <nav class="nav" aria-label="ناوبری اصلی">
     <button class="nav-btn active" data-view="home">خانه</button>
     <button class="nav-btn" data-view="learn">آموزش</button>
@@ -65,7 +107,7 @@ body{background:radial-gradient(circle at 82% -10%,#15334a 0,transparent 34%),va
     <button class="nav-btn" data-view="questionOCR">دست‌خط و OCR</button>
     <button class="nav-btn" data-view="tools">ابزارها</button><button class="nav-btn" data-view="magic">مربع جادویی</button><button class="nav-btn" data-view="hypercube">ابر‌مکعب</button>
   </nav>
-  <label class="ui-sound-label" title="فعال یا غیرفعال‌کردن صداهای کوتاه رابط"><input id="uiSoundToggle" type="checkbox" checked> افکت‌های کوتاه رابط</label><button id="installAppBtn" class="btn primary" hidden>نصب روی دستگاه</button><div class="top-status">نسخهٔ وب · قابل نصب و استفادهٔ آفلاین</div>
+  <button id="installAppBtn" class="btn primary" hidden>نصب روی دستگاه</button><div class="top-status">یک نسخهٔ واکنش‌گرا برای موبایل و رایانه</div>
 </header>
 <main>
 <section id="home" class="view active">
@@ -73,7 +115,7 @@ body{background:radial-gradient(circle at 82% -10%,#15334a 0,transparent 34%),va
     <div><div class="eyebrow">یادگیری، محاسبه، کشف</div><h1>ریاضی را <span>ساده‌تر</span> ببین.</h1><p>یک محیط یکپارچه برای محاسبهٔ علمی، یادگیری مفهومی، تمرین، رسم و بررسی هندسه، حل مسئله و کاوش ساختارهای ریاضی. همهٔ ابزارها با توضیح روشن و نمایش تصویری در دسترس‌اند.</p><div class="hero-actions"><button class="btn primary" data-go="learn">شروع یادگیری</button><button class="btn yellow" data-go="calc">بازکردن ماشین‌حساب</button><button class="btn ghost" data-go="geometry">رفتن به کارگاه هندسه</button></div></div>
     <div class="hero-art"><img class="hero-icon" src="icons/icon-512.png" alt="نشان هندسی برنامه"><div class="hero-badge one">هندسهٔ تصویری و مرحله‌به‌مرحله</div><div class="hero-badge two">محاسبه · رسم · استدلال</div></div>
   </div>
-  <div class="stats"><div class="stat"><strong>۵۲</strong><span>درس آموزشی با مثال و گام‌ها</span></div><div class="stat"><strong>۱۲</strong><span>بُعد در آزمایشگاه ابرمکعب</span></div><div class="stat"><strong>۱۰۰×۱۰۰</strong><span>حداکثر مربع جادویی</span></div><div class="stat"><strong>۳</strong><span>کارگاه هندسه: دوبعدی، تحلیلی، فضایی</span></div></div>
+  <div class="stats"><div class="stat"><strong>۶۴</strong><span>درس آموزشی با مثال و گام‌ها</span></div><div class="stat"><strong>۷</strong><span>بیشترین بُعد در آزمایشگاه تصویری</span></div><div class="stat"><strong>۱۰۰×۱۰۰</strong><span>حداکثر مربع جادویی</span></div><div class="stat"><strong>۳</strong><span>کارگاه هندسه: دوبعدی، تحلیلی، فضایی</span></div></div>
   <div class="section-head"><div><h2>از کجا شروع کنیم؟</h2><p>ابزار موردنیازت را انتخاب کن.</p></div></div>
   <div class="grid">
     <article class="card" data-go="learn"><div class="icon">✦</div><h3>مرکز آموزش ریاضی</h3><p>روش‌های محاسباتی، کسر، درصد، جبر، هندسه و حل مسئله با مثال و گام‌های قابل دنبال‌کردن.</p><span class="tag">آموزش تصویری</span></article>
@@ -84,10 +126,10 @@ body{background:radial-gradient(circle at 82% -10%,#15334a 0,transparent 34%),va
     <article class="card" data-go="geometry"><div class="icon">△</div><h3>حل‌گر تصویری هندسه</h3><p>شکل، داده‌های معلوم و مقدار مجهول را انتخاب کن؛ شکل با برچسب‌ها و مراحل حل همراه می‌شود.</p><span class="tag">رسم و محاسبه</span></article>
     <article class="card" data-go="analyticGeometry"><div class="icon">↗</div><h3>هندسهٔ تحلیلی</h3><p>فاصله، نقطهٔ وسط، شیب، معادلهٔ خط و فاصلهٔ نقطه از خط را روی دستگاه مختصات ببین.</p><span class="tag">صفحهٔ مختصات</span></article>
     <article class="card" data-go="solidGeometry"><div class="icon">⬡</div><h3>هندسهٔ سه‌بعدی</h3><p>حجم و مساحت سطح مکعب، مکعب‌مستطیل، کره، استوانه، مخروط و هرم را با مدل تصویری حساب کن.</p><span class="tag">مدل فضایی</span></article>
-    <article class="card" data-go="questionOCR"><div class="icon">✍</div><h3>خواندن تصویر و فرمول</h3><p>تصویر سؤال چاپی یا فرمول ریاضی را وارد کن؛ خروجی تشخیص‌داده‌شده پیش از حل قابل ویرایش است.</p><span class="tag">نیازمند موتور محلی</span></article>
+    <article class="card" data-go="questionOCR"><div class="icon">✍</div><h3>خواندن تصویر و فرمول</h3><p>تصویر سؤال چاپی یا فرمول ریاضی را وارد کن؛ خروجی تشخیص‌داده‌شده پیش از حل قابل ویرایش است.</p><span class="tag">OCR در مرورگر</span></article>
     <article class="card" data-go="magic"><div class="icon">▦</div><h3>مربع جادویی</h3><p>مربع‌های معتبر از ۳×۳ تا ۱۰۰×۱۰۰ بساز، بررسی کن و ذخیره کن.</p><span class="tag">جدول تعاملی</span></article>
   </div>
-  <div class="notice" style="margin-top:18px">ابزارهای آموزشی و محاسباتی در مرورگر اجرا می‌شوند. خواندن تصویر و فرمول دست‌نویس از طریق پل محلی نسخهٔ دسکتاپ انجام می‌شود؛ برای خواندن تصویر باید نسخهٔ محلی را با فایل run_web_local.bat اجرا کنی. محاسبهٔ متن تایپ‌شده در خود مرورگر انجام می‌شود.</div>
+  <div class="notice" style="margin-top:18px">تمام ابزارهای اصلی در همان سایت اجرا می‌شوند. برای OCR چاپی، موتور و دادهٔ زبان در اولین استفاده خودکار بارگیری می‌شوند؛ هیچ Setup یا برنامهٔ محلی لازم نیست.</div>
 </section>
 
 <section id="learn" class="view">
@@ -231,23 +273,23 @@ body{background:radial-gradient(circle at 82% -10%,#15334a 0,transparent 34%),va
 
 <section id="questionOCR" class="view">
   <h1 class="page-title">خواندن تصویر و فرمول</h1>
-  <p class="page-subtitle">برای متن چاپی فارسی و انگلیسی از Tesseract، برای دست‌خط فارسی از مدل Bina و برای تصویر فرمول ریاضی از pix2tex استفاده کن. این سه مسیر جدا هستند؛ خروجی ابتدا در کادر ویرایش قرار می‌گیرد و فقط پس از تأیید تو حل می‌شود.</p>
+  <p class="page-subtitle">عکس سؤال را بارگذاری کن یا روی صفحه بنویس. OCR متن چاپی داخل مرورگر اجرا می‌شود؛ مدل آن در اولین استفاده خودکار از میزبان عمومی دریافت می‌شود و نیازی به نصب یا اجرای Setup ندارد. دست‌خط و فرمول‌خوانی در این نسخه آزمایشی‌اند.</p>
   <div class="two-col">
     <div class="panel stack">
       <div class="input-row"><label class="field">بارگذاری عکس<input type="file" id="ocrFile" accept="image/png,image/jpeg,image/webp,image/bmp"></label><label class="field">قلم<select id="ocrPen"><option value="3">نازک</option><option value="5" selected>معمولی</option><option value="9">ضخیم</option></select></label></div>
       <div class="canvas-wrap handwriting-board"><canvas id="handwritingCanvas" width="1100" height="330" aria-label="صفحهٔ نوشتن فرمول با ماوس یا لمس"></canvas></div>
       <div class="canvas-tools"><button class="btn" id="ocrUndo">بازگردانی آخرین حرکت</button><button class="btn" id="ocrReset">پاک‌کردن همه</button><button class="btn" id="ocrDownload">ذخیرهٔ تصویر</button></div>
-      <div class="canvas-tools"><button class="btn primary" id="ocrHandwriting">خواندن فرمول ریاضی</button><button class="btn" id="ocrPersianHandwriting">خواندن دست‌خط فارسی (Bina)</button><button class="btn yellow" id="ocrPrinted">خواندن متن چاپی (فارسی/انگلیسی)</button><button class="btn" id="ocrInstallHandwriting" hidden>نصب موتور فرمول‌خوان</button><button class="btn" id="ocrInstallPersianHandwriting" hidden>دانلود موتور دست‌خط فارسی</button></div>
-      <div id="ocrStatus" class="notice">محاسبهٔ متن تایپ‌شده در مرورگر انجام می‌شود. برای خواندن تصویر باید سرویس محلی را اجرا کنی.</div>
+      <div class="canvas-tools"><button class="btn" id="ocrHandwriting">خواندن فرمول (آزمایشی)</button><button class="btn" id="ocrPersianHandwriting">خواندن دست‌خط فارسی (آزمایشی)</button><button class="btn yellow" id="ocrPrinted">خواندن متن چاپی</button></div>
+      <div id="ocrStatus" class="notice" role="status" aria-live="polite">تصویر را انتخاب کن؛ خواندن متن چاپی مستقیماً در مرورگر انجام می‌شود.</div>
     </div>
     <div class="panel stack">
       <h3 style="color:var(--yellow);margin:0">بازبینی قبل از حل</h3>
       <p class="muted">تشخیص تصویر ممکن است توان، کسر، علامت منفی یا عددهای شبیه هم را اشتباه بخواند. عبارت را با دست‌نوشته مقایسه و اصلاح کن؛ بعد دکمهٔ حل را بزن.</p>
-      <label class="field">عبارت تشخیص‌داده‌شده / اصلاح‌شده<textarea id="ocrRecognized" rows="5" dir="auto" lang="fa" placeholder="متن فارسی یا عبارت ریاضیِ تشخیص‌داده‌شده؛ پیش از حل بازبینی کن."></textarea></label>
+      <label class="field">عبارت تشخیص‌داده‌شده / اصلاح‌شده<textarea id="ocrRecognized" rows="5" dir="ltr" placeholder="مثال: x^2 + 3*x = 10"></textarea></label>
       <button class="btn primary" id="ocrSolveEdited">حل عبارت اصلاح‌شده</button>
       <div id="ocrLatex" class="formula" dir="ltr">فرمول تشخیص‌داده‌شده اینجا نمایش داده می‌شود.</div>
       <div id="ocrSolution" class="result" dir="rtl" style="text-align:right;white-space:pre-wrap">پاسخ و مراحل حل پس از تأیید عبارت نمایش داده می‌شوند.</div>
-      <div class="notice">Bina فقط مسیر دست‌خط فارسی است؛ نصب آن اختیاری و حدود ۱۲۵ مگابایت به‌علاوهٔ کتابخانه‌هاست. متن چاپی فارسی با دادهٔ زبانی دقیق‌تر Tesseract خوانده می‌شود. برای متن چاپی از Tesseract و برای تصویر فرمول از pix2tex استفاده می‌شود. خروجی هر سه موتور باید پیش از حل بازبینی شود.</div>
+      <div class="notice">متن چاپی فارسی و انگلیسی با Tesseract.js خوانده می‌شود. تشخیص دست‌خط و فرمول از همان موتور عمومی و با دقت محدود انجام می‌شود؛ این دو مسیر تخصصی Bina و pix2tex نیستند. خروجی را حتماً با تصویر مقایسه و اصلاح کن. بارگیری اولیهٔ موتور و دادهٔ زبان در پس‌زمینه انجام می‌شود.</div>
     </div>
   </div>
 </section>
@@ -271,10 +313,10 @@ body{background:radial-gradient(circle at 82% -10%,#15334a 0,transparent 34%),va
 
 <section id="hypercube" class="view">
   <h1 class="page-title">آزمایشگاه ابرمکعب</h1>
-  <p class="page-subtitle">شمارش دقیق رأس‌ها و یال‌ها برای بُعدهای ۱ تا ۱۲، همراه با فرافکنی ریاضیِ سه‌بعدی به صفحه. اندازهٔ نمایش با تغییر بُعد ثابت می‌ماند؛ تصویر، خودِ فضای ۱۲بُعدی نیست بلکه تصویر فرافکنی‌شدهٔ آن است.</p>
+  <p class="page-subtitle">ساختار تا ۷ بُعد به فضای سه‌بعدی فرافکنی می‌شود. به‌جای شلوغ‌کردن تصویر با همهٔ یال‌ها، سایهٔ حجمی و یال‌های روبه‌نما نمایش داده می‌شوند؛ شمارش ریاضی رأس‌ها، یال‌ها و وجه‌ها همچنان کامل و دقیق است.</p>
   <div class="panel stack">
     <div class="input-row">
-      <label class="field" style="min-width:220px">بُعد: <output id="hcDimensionValue">۴</output><input id="hcDimension" type="range" min="1" max="12" step="1" value="4"></label>
+      <label class="field" style="min-width:220px">بُعد: <output id="hcDimensionValue">۴</output><input id="hcDimension" type="range" min="1" max="7" step="1" value="4"></label>
       <button class="btn primary" id="hcPause">توقف چرخش</button>
       <button class="btn" id="hcReset">بازنشانی زاویه</button>
     </div>
@@ -285,7 +327,7 @@ body{background:radial-gradient(circle at 82% -10%,#15334a 0,transparent 34%),va
       <div class="stat"><span>مکعب‌های سه‌بعدی</span><strong id="hcCells">۳۲</strong></div>
     </div>
     <div class="canvas-wrap"><canvas id="hypercubeCanvas" width="1000" height="500" aria-label="نمایش فرافکنی ابرمکعب"></canvas></div>
-    <p class="notice" id="hcNote">نمایش، فرافکنی تصویری یک ساختار چندبعدی روی صفحهٔ دوبعدی است؛ شمارش‌ها از فرمول‌های ترکیبیاتی محاسبه می‌شوند.</p>
+    <p class="notice" id="hcNote">تصویر، سایهٔ فرافکنی‌شدهٔ ساختار روی صفحه است؛ همهٔ یال‌ها رسم نمی‌شوند اما شمارش‌ها دقیق‌اند.</p>
   </div>
 </section>
 
@@ -323,11 +365,18 @@ body{background:radial-gradient(circle at 82% -10%,#15334a 0,transparent 34%),va
       <div class="result" id="unitResult">نتیجهٔ تبدیل نمایش داده می‌شود.</div>
     </div>
   </div>
-  <div class="notice" style="margin-top:14px">ابزارهای بومی دسکتاپ مثل OCR وابسته به Tesseract و برخی محاسبات نمادین پیشرفته، برای نسخهٔ مرورگر به سرویس پشتیبان نیاز دارند؛ محاسبات عادی در خود مرورگر اجرا می‌شوند؛ فقط پردازش تصویر به سرویس محلی اختیاری نیاز دارد.</div>
+  <div class="notice" style="margin-top:14px">محاسبات، رسم، آزمون و OCR چاپی در مرورگر اجرا می‌شوند. بعضی قابلیت‌های تخصصی دسکتاپ مانند تشخیص حرفه‌ای دست‌خط یا تبدیل فرمول به LaTeX در این نسخهٔ وب وجود ندارند.</div>
 </section>
 
-<footer class="footer"><span>ARcalculator V14 · محیط آموزش و محاسبهٔ ریاضی</span><span>محاسبه و آموزش در مرورگر؛ OCR تصویر از طریق سرویس محلی اختیاری</span></footer>
+<footer class="footer"><span>ARcalculator V15 · محیط یکپارچهٔ آموزش و محاسبه</span><span>یک نشانی مشترک برای گوشی، تبلت و رایانه</span></footer>
 </main>
+<nav class="mobile-dock" aria-label="دسترسی سریع موبایل">
+  <button type="button" data-view="home" class="active"><span class="dock-icon">⌂</span><span>خانه</span></button>
+  <button type="button" data-view="learn"><span class="dock-icon">✦</span><span>آموزش</span></button>
+  <button type="button" data-view="calc"><span class="dock-icon">∑</span><span>محاسبه</span></button>
+  <button type="button" data-view="grade8"><span class="dock-icon">▦</span><span>آزمون</span></button>
+  <button type="button" data-view="questionOCR"><span class="dock-icon">▤</span><span>تصویر</span></button>
+</nav>
 <button id="webKeypadToggle" class="btn primary" aria-expanded="false" aria-controls="webMathKeypad" style="position:fixed;right:18px;bottom:18px;z-index:30;box-shadow:0 8px 28px #0009">⌨ صفحه‌کلید ریاضی</button>
 <div id="webMathKeypad" class="panel" hidden style="position:fixed;right:18px;bottom:76px;z-index:30;width:min(360px,calc(100vw - 36px));box-shadow:0 12px 40px #000b">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px"><b style="color:var(--yellow)">نمادها و عملگرها</b><button class="btn" id="webKeypadClose" aria-label="بستن صفحه‌کلید">بستن</button></div>
@@ -350,7 +399,9 @@ body{background:radial-gradient(circle at 82% -10%,#15334a 0,transparent 34%),va
 <script src="grade8_questions.js" defer></script>
 <script src="teacher_materials.js" defer></script>
 <script src="geometry_questions.js" defer></script>
-<script src="ui_effects.js" defer></script>
 <script src="app.js" defer></script>
+<script>
+(()=>{const fallback='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="24" fill="#182235"/><path d="M64 15 108 64 64 113 20 64Z" fill="#ffc928" fill-opacity=".15" stroke="#ffc928" stroke-width="4"/><path d="M64 31 91 64 64 97 37 64Z" fill="none" stroke="#ff526b" stroke-width="4"/><circle cx="64" cy="64" r="8" fill="#ffc928"/></svg>');document.querySelectorAll('img').forEach(img=>{const fix=()=>{if(img.dataset.arImageFallback)return;img.dataset.arImageFallback='1';img.src=fallback;img.alt=img.alt||'نشان جایگزین ARcalculator'};img.addEventListener('error',fix,{once:true});if(img.complete&&img.naturalWidth===0)fix()})})();
+</script>
 </body>
 </html>

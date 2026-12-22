@@ -1,29 +1,27 @@
 {
   "product": "ARcalculator",
-  "version": "14.0.3",
-  "display_name": "ARcalculator V14.0.3",
-  "web": "PWA",
-  "web_ui": "JavaScript application modules with HTML/CSS shell",
+  "version": "15.0.0",
+  "display_name": "ARcalculator 15",
+  "web": "single responsive PWA",
+  "web_ui": "HTML/CSS/JavaScript with shared responsive layout for phones and computers",
   "features": [
-    "math education",
+    "64 Persian learning lessons",
     "scientific calculator",
-    "exact and symbolic math",
     "grade 8 exam builder",
-    "conceptual geometry exams",
-    "annotated 2D geometry",
-    "analytic geometry",
-    "solid geometry",
-    "hypercube projection",
-    "magic squares",
-    "local OCR bridge",
-    "handwritten math formula OCR (experimental)",
-    "teacher materials and PDF sources",
-    "statistics",
-    "number theory",
-    "unit conversions",
-    "subtle optional interface sound effects"
+    "2D and analytic geometry",
+    "3D solid geometry",
+    "seven-dimensional projected shadow laboratory",
+    "magic squares 3-100",
+    "statistics and number theory",
+    "teacher PDF resources",
+    "browser-side OCR for printed Persian and English via Tesseract.js",
+    "experimental general OCR modes for handwriting and formula text",
+    "offline cache after first visit"
   ],
-  "ocr_note": "Printed text recognition uses Tesseract through optional local companion service. pix2tex is for mathematical formula images and experimental handwriting only; it is not Persian freeform handwriting OCR. Typed-expression solving runs in browser JavaScript.",
-  "sound_note": "No Soundboard, music studio, ambience, metronome or file player. Only optional low-volume UI feedback effects.",
-  "release_date": "2026-12-20"
+  "notes": {
+    "deployment": "Static hosting on HTTPS; the same index.html serves mobile and desktop. No Python server or manual setup is required.",
+    "ocr": "OCR loads Tesseract.js and language data automatically from public CDN on first use; no dedicated Bina handwriting or pix2tex LaTeX model is bundled.",
+    "hypercube": "Visual rendering shows a 3D projected shadow and a limited front-facing edge sample; exact combinatorial counts remain complete."
+  },
+  "ocr_engine": "Tesseract.js 7.0.0"
 }

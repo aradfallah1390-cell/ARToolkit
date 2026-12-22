@@ -1,15 +1,16 @@
 {
   "id": "./",
-  "name": "ARcalculator V14 | آموزش و ابزارهای ریاضی",
+  "name": "ARcalculator | آموزش و ابزارهای ریاضی",
   "short_name": "ARcalculator",
-  "description": "محیط فارسی محاسبه، آموزش، هندسه، آزمون‌سازی و ابزارهای ریاضی؛ با امکان نصب و استفادهٔ آفلاین.",
+  "description": "یک محیط فارسی و واکنش‌گرا برای گوشی و رایانه؛ با آموزش، محاسبات، هندسه، آزمون و OCR.",
   "lang": "fa",
   "dir": "rtl",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0A1020",
-  "theme_color": "#0A1020",
+  "orientation": "any",
+  "background_color": "#0b0d12",
+  "theme_color": "#101114",
   "icons": [
     {
       "src": "./icons/icon-192.png",
