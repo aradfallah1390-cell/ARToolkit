@@ -103,7 +103,7 @@ applyAllButton.addEventListener('click',()=>{
  ocrText.value=value;showSuggestions();
  if(status)status.textContent='پیشنهادهای انتخاب‌شده اعمال شدند؛ متن را با تصویر اصلی بررسی کن.';
 });
-ocrText.addEventListener('input',()=>{if(correctionInfo&&!correctionInfo.hidden)showSuggestions();});
+ocrText.addEventListener('input',()=>{if(ocrText.value.trim())showSuggestions();else{currentSuggestions=[];if(correctionInfo)correctionInfo.hidden=true;if(correctionList)correctionList.replaceChildren();if(applyAllButton)applyAllButton.disabled=true;}});
 function setShapeEnabled(){
  shapeButton.disabled=!(imageCanvas.width>1&&imageCanvas.height>1&&$('#ocrImageWrap')&&!$('#ocrImageWrap').hidden);
 }
