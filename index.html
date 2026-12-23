@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <meta name="description" content="ARcalculator؛ محیط فارسی محاسبه، آموزش، هندسه، آزمون‌سازی و ابزارهای ریاضی.">
-<title>ARcalculator V15.1 | آموزش و ابزارهای ریاضی</title>
+<title>ARcalculator V17 | آموزش و ابزارهای ریاضی</title>
 <style>
 :root{--bg:#101114;--panel:#1b1c21;--panel2:#24262c;--red:#ff526b;--yellow:#ffd36f;--text:#f4f4f0;--muted:#d0d5df;--line:#687386;--green:#76d6a5;--radius:18px;--shadow:0 18px 50px #0007}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(circle at 85% -10%,#4a181b 0,transparent 35%),var(--bg);color:var(--text);font-family:Tahoma,"Segoe UI",sans-serif;line-height:1.75}button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
@@ -47,6 +47,12 @@ body{background:radial-gradient(circle at 82% -10%,#15334a 0,transparent 34%),va
 
 
 .math-fact-panel{margin-top:16px;display:flex;align-items:center;justify-content:space-between;gap:16px;border-color:#536176;background:linear-gradient(120deg,#17283c,#16233a)}.math-fact-panel h2{margin:4px 0 6px;color:var(--yellow);font-size:20px}.math-fact-panel p{margin:0;color:var(--text);line-height:1.9}.ocr-image-wrap{border:1px solid var(--line);border-radius:14px;background:#0d192a;padding:10px;max-height:440px;overflow:auto;text-align:center}.ocr-image-wrap img{display:block;max-width:100%;max-height:410px;object-fit:contain;margin:auto}.math-variable-preview{min-height:44px;padding:12px 14px;border:1px solid var(--line);border-radius:11px;background:#0d192a;color:var(--yellow);font:20px/1.5 "Cambria Math","STIX Two Math","Times New Roman",serif;text-align:left;overflow-wrap:anywhere}.math-variable{font-family:"Cambria Math","STIX Two Math","Times New Roman",serif;font-style:italic;font-size:1.18em;font-weight:600;display:inline-block;unicode-bidi:isolate}@media(max-width:620px){.math-fact-panel{align-items:flex-start;flex-direction:column}}
+
+.home-facts{margin:18px 0 28px;min-height:180px;border-color:#6c272a;background:linear-gradient(115deg,#251719,#1b2029 65%,#33220d);display:flex;align-items:center;justify-content:space-between;gap:22px}.home-fact-copy{min-width:0}.home-facts h2{margin:5px 0;color:var(--yellow);font-size:clamp(18px,2.4vw,25px)}.home-facts h3{margin:8px 0 4px;color:#fff;font-size:17px}.home-facts p{margin:4px 0;color:var(--text);line-height:1.9}.home-facts .home-fact-example{color:var(--yellow);font-weight:700}.ocr-image-wrap canvas{display:block;width:100%;height:auto;max-height:420px;object-fit:contain;touch-action:none;cursor:crosshair;margin:auto}.ocr-image-wrap .muted{font-size:12px;margin-top:8px}.math-fact-panel{margin-top:0}
+@media(max-width:620px){.home-facts{align-items:flex-start;flex-direction:column}.home-facts>.btn{width:100%}}
+
+.hypercube-controls{flex-wrap:wrap}.hypercube-controls .field{flex:1 1 220px}.hypercube-controls .btn{flex:0 1 auto}
+#hypercubeCanvas{height:460px;min-height:300px;max-width:100%}@media(max-width:620px){#hypercubeCanvas{height:350px;min-height:300px}.hypercube-controls .btn{flex:1 1 130px}}
 </style>
 </head>
 <body>
@@ -74,7 +80,10 @@ body{background:radial-gradient(circle at 82% -10%,#15334a 0,transparent 34%),va
     <div><div class="eyebrow">یادگیری، محاسبه، کشف</div><h1>ریاضی را <span>ساده‌تر</span> ببین.</h1><p>یک محیط یکپارچه برای محاسبهٔ علمی، یادگیری مفهومی، تمرین، رسم و بررسی هندسه، حل مسئله و کاوش ساختارهای ریاضی. همهٔ ابزارها با توضیح روشن و نمایش تصویری در دسترس‌اند.</p><div class="hero-actions"><button class="btn primary" data-go="learn">شروع یادگیری</button><button class="btn yellow" data-go="calc">بازکردن ماشین‌حساب</button><button class="btn ghost" data-go="geometry">رفتن به کارگاه هندسه</button></div></div>
     <div class="hero-art"><img class="hero-icon" src="icons/icon-512.png" alt="نشان هندسی برنامه"><div class="hero-badge one">هندسهٔ تصویری و مرحله‌به‌مرحله</div><div class="hero-badge two">محاسبه · رسم · استدلال</div></div>
   </div>
-  <div class="stats"><div class="stat"><strong>۵۲</strong><span>درس آموزشی با مثال و گام‌ها</span></div><div class="stat"><strong>۷</strong><span>حداکثر بُعد آزمایشگاه ابرمکعب</span></div><div class="stat"><strong>۱۰۰×۱۰۰</strong><span>حداکثر مربع جادویی</span></div><div class="stat"><strong>۳</strong><span>کارگاه هندسه: دوبعدی، تحلیلی، فضایی</span></div></div>
+  <section class="panel math-fact-panel home-facts" aria-labelledby="mathFactTitle">
+    <div class="home-fact-copy"><div class="eyebrow">MATH FUN FACTS · دانستنی‌های جالب ریاضی</div><h2 id="mathFactTitle">ترفند و دانستنی ریاضی</h2><h3 id="mathFactHeading">جمع سریع اعداد پیاپی</h3><p id="mathFactText">برای جمع اعداد ۱ تا n، تعداد را در عدد بعدی ضرب و بر ۲ تقسیم کن.</p><p class="home-fact-example" id="mathFactExample" dir="rtl">مثال: ۱+۲+…+۱۰۰ = ۱۰۰×۱۰۱÷۲ = ۵۰۵۰</p></div>
+    <button class="btn yellow" id="nextMathFact" type="button">دانستنی بعدی</button>
+  </section>
   <div class="section-head"><div><h2>از کجا شروع کنیم؟</h2><p>ابزار موردنیازت را انتخاب کن.</p></div></div>
   <div class="grid">
     <article class="card" data-go="learn"><div class="icon">✦</div><h3>مرکز آموزش ریاضی</h3><p>روش‌های محاسباتی، کسر، درصد، جبر، هندسه و حل مسئله با مثال و گام‌های قابل دنبال‌کردن.</p><span class="tag">آموزش تصویری</span></article>
@@ -88,10 +97,6 @@ body{background:radial-gradient(circle at 82% -10%,#15334a 0,transparent 34%),va
     <article class="card" data-go="questionOCR"><div class="icon">✍</div><h3>خواندن متن فارسی</h3><p>متن چاپی فارسی را از عکس استخراج کن؛ خروجی قابل ویرایش است و در مرورگر پردازش می‌شود.</p><span class="tag">OCR فارسی در مرورگر</span></article>
     <article class="card" data-go="magic"><div class="icon">▦</div><h3>مربع جادویی</h3><p>مربع‌های معتبر از ۳×۳ تا ۱۰۰×۱۰۰ بساز، بررسی کن و ذخیره کن.</p><span class="tag">جدول تعاملی</span></article>
   </div>
-  <section class="panel math-fact-panel" aria-labelledby="mathFactTitle">
-    <div><div class="eyebrow">می‌دانستی؟</div><h2 id="mathFactTitle">دانستنی ریاضی</h2><p id="mathFactText">مجموع اعداد ۱ تا n برابر n(n+۱)/۲ است.</p></div>
-    <button class="btn yellow" id="nextMathFact" type="button">دانستنی بعدی</button>
-  </section>
   <div class="notice" style="margin-top:18px">ابزارهای آموزشی، محاسباتی و OCR فارسی چاپی در مرورگر اجرا می‌شوند. برای اولین استفاده از OCR، اتصال اینترنت لازم است تا موتور و مدل فارسی به‌صورت خودکار بارگیری شوند.</div>
 </section>
 
@@ -240,7 +245,9 @@ body{background:radial-gradient(circle at 82% -10%,#15334a 0,transparent 34%),va
   <div class="two-col">
     <div class="panel stack">
       <label class="field">انتخاب عکس سؤال<input type="file" id="ocrFile" accept="image/png,image/jpeg,image/webp,image/bmp"></label>
-      <div class="ocr-image-wrap" id="ocrImageWrap" hidden><img id="ocrPreviewImage" alt="پیش‌نمایش تصویر انتخاب‌شده"></div>
+      <div class="ocr-image-wrap" id="ocrImageWrap" hidden><canvas id="ocrPreviewCanvas" aria-label="پیش‌نمایش قابل ویرایش تصویر"></canvas><div class="muted">برای برش، روی تصویر بکش و سپس «اعمال برش» را بزن.</div></div>
+      <div class="input-row"><button class="btn" id="ocrCrop" type="button" disabled>اعمال برش</button><button class="btn" id="ocrRotate" type="button" disabled>چرخش ۹۰ درجه</button><button class="btn" id="ocrResetImage" type="button" disabled>بازنشانی تصویر</button></div>
+      <label class="field">اصلاح کنتراست تصویر <output id="ocrContrastValue">۱۰۰٪</output><input id="ocrContrast" type="range" min="50" max="200" value="100" step="5" disabled></label>
       <div class="input-row"><button class="btn primary" id="ocrRecognize" disabled>خواندن متن فارسی</button><button class="btn" id="ocrClear">پاک‌کردن تصویر و متن</button></div>
       <div id="ocrStatus" class="notice" role="status" aria-live="polite">یک عکس واضح از متن چاپی فارسی انتخاب کن. موتور و مدل فارسی در اولین استفاده به‌صورت خودکار بارگیری می‌شوند.</div>
     </div>
@@ -248,6 +255,7 @@ body{background:radial-gradient(circle at 82% -10%,#15334a 0,transparent 34%),va
       <h3 style="color:var(--yellow);margin:0">متن تشخیص‌داده‌شده</h3>
       <p class="muted">خروجی قابل ویرایش است. چیدمان متن، عددها و علامت‌های ریاضی را با عکس اصلی مقایسه کن.</p>
       <label class="field">متن فارسی<textarea id="ocrRecognized" rows="9" dir="rtl" placeholder="متن فارسیِ تشخیص‌داده‌شده اینجا نمایش داده می‌شود."></textarea></label>
+      <button class="btn" id="ocrSendToMath" type="button">انتقال متن ویرایش‌شده به کادر حل سؤال</button>
       <h3 style="color:var(--yellow);margin:4px 0 0">عبارت ریاضی برای حل</h3>
       <label class="field">عبارت را جداگانه وارد یا اصلاح کن<input id="ocrMathInput" dir="ltr" inputmode="text" placeholder="مثال: 2*x + 3 = 7"></label>
       <div class="math-variable-preview" id="ocrMathPreview" dir="ltr">پیش‌نمایش متغیر x با قلم ریاضی</div>
@@ -255,7 +263,7 @@ body{background:radial-gradient(circle at 82% -10%,#15334a 0,transparent 34%),va
       <div id="ocrSolution" class="result" dir="rtl" style="text-align:right;white-space:pre-wrap">پس از واردکردن عبارت ریاضی، پاسخ و مراحل حل اینجا نمایش داده می‌شوند.</div>
     </div>
   </div>
-  <div class="notice" style="margin-top:14px">این نسخه برای متن چاپی فارسی طراحی شده است، نه دست‌خط یا فرمول‌خوانی خودکار تخصصی. حرف x در کادر عبارت ریاضی با قلم ریاضی نمایش داده می‌شود؛ نمادهای فرمولِ داخل عکس را پیش از حل خودت بازبینی کن. بارگیری اولیهٔ موتور و مدل OCR به اینترنت نیاز دارد و به‌صورت خودکار انجام می‌شود.</div>
+  <div class="notice" style="margin-top:14px">موتور فعلی فقط متن چاپی فارسی را تشخیص می‌دهد. دست‌خط و استخراج خودکار فرمول از تصویر هنوز پشتیبانی‌شده نیست؛ برای جلوگیری از جواب ساختگی، فرمول را در کادر جداگانه وارد و بازبینی کن. چرخش، برش و کنتراست روی تصویر در همین مرورگر انجام می‌شوند. بارگیری اولیهٔ موتور و مدل فارسی به اینترنت نیاز دارد.</div>
 </section>
 
 <section id="magic" class="view">
@@ -279,7 +287,7 @@ body{background:radial-gradient(circle at 82% -10%,#15334a 0,transparent 34%),va
   <h1 class="page-title">آزمایشگاه ابرمکعب</h1>
   <p class="page-subtitle">شمارش دقیق رأس‌ها و یال‌ها برای بُعدهای ۱ تا ۷. تمام یال‌های واقعی در هر فریم رسم می‌شوند؛ هیچ یالی به‌دلیل عمق یا زاویه حذف نمی‌شود. تصویر، فرافکنی دوبعدیِ یک ساختار چندبعدی است.</p>
   <div class="panel stack">
-    <div class="input-row">
+    <div class="input-row hypercube-controls">
       <label class="field" style="min-width:220px">بُعد: <output id="hcDimensionValue">۴</output><input id="hcDimension" type="range" min="1" max="7" step="1" value="4"></label>
       <button class="btn primary" id="hcPause">توقف چرخش</button>
       <button class="btn" id="hcReset">بازنشانی زاویه</button>
@@ -332,7 +340,7 @@ body{background:radial-gradient(circle at 82% -10%,#15334a 0,transparent 34%),va
   <div class="notice" style="margin-top:14px">این ابزارها در مرورگر اجرا می‌شوند؛ برای OCR فارسی، بارگیری اولیهٔ مدل از اینترنت لازم است.</div>
 </section>
 
-<footer class="footer"><span>ARcalculator V15.1 · محیط آموزش و محاسبهٔ ریاضی</span><span>محاسبه، آموزش و OCR فارسی در مرورگر</span></footer>
+<footer class="footer"><span>ARcalculator V17 · محیط آموزش و محاسبهٔ ریاضی</span><span>محاسبه، آموزش و OCR فارسی در مرورگر</span></footer>
 </main>
 <button id="webKeypadToggle" class="btn primary" aria-expanded="false" aria-controls="webMathKeypad" style="position:fixed;right:18px;bottom:18px;z-index:30;box-shadow:0 8px 28px #0009">⌨ صفحه‌کلید ریاضی</button>
 <div id="webMathKeypad" class="panel" hidden style="position:fixed;right:18px;bottom:76px;z-index:30;width:min(360px,calc(100vw - 36px));box-shadow:0 12px 40px #000b">

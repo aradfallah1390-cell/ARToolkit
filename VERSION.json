@@ -1,7 +1,7 @@
 {
   "product": "ARcalculator",
-  "version": "15.1.0",
-  "display_name": "ARcalculator V15.1 Web",
+  "version": "17.0.0",
+  "display_name": "ARcalculator V17 Web",
   "web": "PWA",
   "web_ui": "JavaScript application modules with HTML/CSS shell",
   "features": [
@@ -20,11 +20,13 @@
     "number theory",
     "unit conversions",
     "subtle optional interface sound effects",
-    "Persian-only browser OCR for printed text",
     "all hypercube edges rendered at every animation frame (dimensions 1–7)",
-    "homepage math facts displayed separately from the magic-square limit statistic"
+    "Persian-only browser OCR for printed text with browser image crop, rotation and contrast controls",
+    "homepage Math Fun Facts replacing homepage statistics strip",
+    "V14-style hypercube projection with complete edge enumeration and endpoint-preserving overlap separation (dimensions 1–7)"
   ],
-  "ocr_note": "Browser OCR uses Tesseract.js 7.0.0 with the Persian-only fas language model. The first use loads the engine and model automatically from a CDN; internet is required for the initial load. This targets printed Persian text, not handwriting or specialist math-formula recognition.",
+  "ocr_note": "Browser OCR uses Tesseract.js 7.0.0 with only the Persian fas model and recognizes printed Persian text. Image crop, rotation and contrast run locally in the browser. Persian handwriting recognition and automatic mathematical formula recognition are not implemented; formula input remains editable and is sent to the in-browser solver after review. The first use downloads the engine and Persian model automatically from a CDN; internet is required.",
   "sound_note": "No Soundboard, music studio, ambience, metronome or file player. Only optional low-volume UI feedback effects.",
-  "hypercube_note": "Dimensions 1–7. Every undirected edge is enumerated and rendered on every frame; no depth-based edge culling is applied."
+  "hypercube_note": "V14-style oblique projection and depth colors, with slight deterministic axis perturbation to reduce projection collisions. Dimensions 1–7. Every real edge is enumerated and rendered in every animation frame. Only genuinely overlapping projected segments receive endpoint-preserving curves; no vertex markers cover edges.",
+  "homepage_note": "The previous statistics strip is replaced in-place by rotating Math Fun Facts; magic-square and hypercube tools remain available in their own sections."
 }
