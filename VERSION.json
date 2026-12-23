@@ -1,7 +1,7 @@
 {
   "product": "ARcalculator",
-  "version": "19.0.1",
-  "display_name": "ARcalculator V19.0.1 Web",
+  "version": "20.0.0",
+  "display_name": "ARcalculator V20 Web",
   "web": "PWA",
   "web_ui": "JavaScript application modules with HTML/CSS shell",
   "features": [
@@ -25,10 +25,14 @@
     "Persian-only browser OCR for printed text in images and scanned PDF pages",
     "Multi-page PDF reading with direct text-layer extraction when available",
     "Geometry-aware line breaks and paragraph spacing reconstruction",
-    "Editable OCR output"
+    "Editable OCR output",
+    "Local shape contour detection and approximate SVG reconstruction from image regions",
+    "Lightweight on-device Persian OCR correction suggestions using a math vocabulary, visual-character similarity and local context",
+    "Optional extraction and automatic checking of simple expressions and equations with the existing solver"
   ],
-  "ocr_note": "Browser OCR uses Tesseract.js with the Persian fas model for printed Persian text. Image files and multi-page PDFs are supported. Selectable PDF text is extracted directly; scanned pages are rendered and OCRed sequentially. Line and paragraph spacing are reconstructed from line bounding boxes. Persian handwriting recognition and automatic mathematical formula extraction are not implemented. The large advanced handwriting model is intentionally not included because it needs substantial resources and compatible hardware, which cannot be guaranteed across phones and computers. First use downloads the engine and Persian model from a CDN; internet is required.",
+  "ocr_note": "Browser OCR uses Tesseract.js with the Persian fas model for printed Persian text. Image files and multi-page PDFs are supported. Selectable PDF text is extracted directly; scanned pages are rendered and OCRed sequentially. Line and paragraph spacing are reconstructed from line bounding boxes. Persian handwriting recognition and automatic mathematical formula extraction from pixels are not implemented. A separate lightweight local suggestion engine ranks likely OCR word corrections using a Persian math vocabulary, character similarity and context; it is not a neural handwriting model, does not upload text and must be reviewed. Clear single-shape image contours can be approximated and rebuilt as SVG. The optional solve action only attempts expressions and equations supported by the current browser solver. First use downloads the OCR engine and Persian OCR model from a CDN; internet is required.",
   "hypercube_note": "Dimension 0 is rendered as one point with zero edges. Dimensions 1–7 generate exactly 2^n vertices and n*2^(n-1) edges. The projection uses symmetric axis directions, multi-plane rotation, mild perspective, straight edge segments, and depth shading. No edge is curved or shifted to separate overlaps.",
   "homepage_note": "The rotating Math Fun Facts panel occupies the former homepage statistics area. The magic-square and hypercube tools remain available in their own sections.",
-  "source_note": "The GitHub repository is public; source files are available at https://github.com/aradfallah1390-cell/ARToolkit."
+  "source_note": "The GitHub repository is public; source files are available at https://github.com/aradfallah1390-cell/ARToolkit.",
+  "ocr_assistant_note": "The correction helper is a small local statistical/lexicon-based suggestion engine, not a neural language model. It only proposes likely word corrections from recognized text and never replaces text without user action. Shape detection works best on one clear, cropped, high-contrast closed outline; it selects the largest candidate contour and produces an approximate SVG, not exact measurements or complete diagram understanding."
 }
