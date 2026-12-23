@@ -637,11 +637,11 @@ function geoRenderSolvedDiagram(shape,v,known,target){
  function cleanPersianText(value){return String(value||'').replace(/[^؀-ۿݐ-ݿࢠ-ࣿ‌‏‪-‮0-9۰-۹٠-٩xX\s.,،؛:!?؟()\[\]{}+\-−=×÷/%^√π٪<>≤≥±≠∑∫°]/g,'').replace(/[ \t]+/g,' ').trim();}
  function formatRecognizedLines(data){
    const lines=(data?.lines||[]).map(line=>({text:cleanPersianText(line.text),top:Number(line.bbox?.y0)||0,bottom:Number(line.bbox?.y1)||0,height:Math.max(1,(Number(line.bbox?.y1)||0)-(Number(line.bbox?.y0)||0))})).filter(line=>line.text).sort((a,b)=>a.top-b.top);
-   if(!lines.length)return cleanPersianText(data?.text).replace(/\n{3,}/g,'\n\n');
+   if(!lines.length){const raw=cleanPersianText(data?.text).replace(/\n{3,}/g,'\n\n');return window.AR_OCR_ASSISTANT?.repairTextSpacing?.(raw)||raw;}
    const heights=lines.map(x=>x.height).sort((a,b)=>a-b),median=heights[Math.floor(heights.length/2)]||24;
    let output='',previous=null;
    for(const line of lines){if(previous){const gap=line.top-previous.bottom;output+=(gap>median*0.9?'\n\n':'\n');}output+=line.text;previous=line;}
-   return output.trim();
+   const formatted=output.trim();return window.AR_OCR_ASSISTANT?.repairTextSpacing?.(formatted)||formatted;
  }
  async function renderPdfPage(number){
    if(!pdfDocument)return;
@@ -655,7 +655,7 @@ function geoRenderSolvedDiagram(shape,v,known,target){
  async function extractPdfText(page){
    try{const content=await page.getTextContent(),items=(content.items||[]).filter(x=>String(x.str||'').trim());if(items.length<4)return '';
      const rows=[];for(const item of items){const y=Number(item.transform?.[5])||0;let row=rows.find(r=>Math.abs(r.y-y)<4);if(!row){row={y,items:[]};rows.push(row);}row.items.push(item);}
-     rows.sort((a,b)=>b.y-a.y);return rows.map(row=>row.items.map(x=>cleanPersianText(x.str)).filter(Boolean).join(' ')).filter(Boolean).join('\n').trim();
+     rows.sort((a,b)=>b.y-a.y);const raw=rows.map(row=>row.items.map(x=>cleanPersianText(x.str)).filter(Boolean).join(' ')).filter(Boolean).join('\n').trim();return window.AR_OCR_ASSISTANT?.repairTextSpacing?.(raw)||raw;
    }catch{return '';}
  }
  fileInput.addEventListener('change',async()=>{
