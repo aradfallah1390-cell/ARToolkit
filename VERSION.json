@@ -1,23 +1,29 @@
 {
   "product": "ARcalculator",
-  "version": "16.0.1",
-  "display_name": "ARcalculator 16.0.1",
-  "web": "single responsive PWA",
-  "web_ui": "HTML/CSS/JavaScript with shared responsive layout for phones and computers",
+  "version": "15.0.0",
+  "display_name": "ARcalculator V15",
+  "web": "PWA",
+  "web_ui": "JavaScript application modules with HTML/CSS shell",
   "features": [
-    "90 Persian learning lessons with guided steps and self-check challenges",
-    "scientific calculator and grade 8 exam builder",
-    "2D, analytic and 3D geometry workbenches",
-    "restored multi-shape dimensions laboratory with 1-7 dimensional hypercube projection, plane selector, rotation, zoom and comparison table",
-    "magic squares 3-100, statistics and number theory",
-    "teacher PDF resources",
-    "Persian-only text OCR plus separate math-symbol OCR for Latin variables and operators",
-    "automatic PWA cache refresh"
+    "math education",
+    "scientific calculator",
+    "exact and symbolic math",
+    "grade 8 exam builder",
+    "conceptual geometry exams",
+    "annotated 2D geometry",
+    "analytic geometry",
+    "solid geometry",
+    "hypercube projection",
+    "magic squares",
+    "local OCR bridge",
+    "handwritten math formula OCR (experimental)",
+    "teacher materials and PDF sources",
+    "statistics",
+    "number theory",
+    "unit conversions",
+    "subtle optional interface sound effects",
+    "mathematical fact cards"
   ],
-  "notes": {
-    "deployment": "Static hosting on HTTPS; the same index.html serves mobile and desktop. No Python server or manual setup is required.",
-    "ocr": "Persian printed and handwriting text use the fas model only; Latin letters are filtered from text output. Math OCR uses a separate restricted math-symbol mode for Latin variables (including x/y), operators, superscript positioning and a best-effort stacked-fraction layout. x and × are kept distinct where OCR geometry is clear, but ambiguous handwriting still needs correction. This is general OCR, not a dedicated equation/LaTeX model.",
-    "hypercube": "Restored the full dimensions-lab controls and comparison experience. Hypercube dimensions are limited to 1-7; default view is 4D. The rendering shows a projected 3D shadow and a readable sample of front-facing edges, while combinatorial counts remain exact."
-  },
-  "ocr_engine": "Tesseract.js 7.0.0"
+  "ocr_note": "Printed text recognition uses Tesseract through optional local companion service. pix2tex is for mathematical formula images and experimental handwriting only; it is not Persian freeform handwriting OCR. Typed-expression solving runs in browser JavaScript.",
+  "sound_note": "No Soundboard, music studio, ambience, metronome or file player. Only optional low-volume UI feedback effects."
 }

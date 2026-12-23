@@ -1,16 +1,15 @@
 {
   "id": "./",
-  "name": "ARcalculator 16.0.1 | آموزش و ابزارهای ریاضی",
+  "name": "ARcalculator V15 | آموزش و ابزارهای ریاضی",
   "short_name": "ARcalculator",
-  "description": "محیط فارسی و واکنش‌گرا برای آموزش، محاسبه، هندسه، آزمون و OCR فارسی و نمادهای ریاضی.",
+  "description": "محیط فارسی محاسبه، آموزش، هندسه، آزمون‌سازی و ابزارهای ریاضی؛ با امکان نصب و استفادهٔ آفلاین.",
   "lang": "fa",
   "dir": "rtl",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "orientation": "any",
-  "background_color": "#0b0d12",
-  "theme_color": "#101114",
+  "background_color": "#0A1020",
+  "theme_color": "#0A1020",
   "icons": [
     {
       "src": "./icons/icon-192.png",
