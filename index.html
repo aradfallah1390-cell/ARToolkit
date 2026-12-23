@@ -65,6 +65,12 @@ body{background:radial-gradient(circle at 82% -10%,#15334a 0,transparent 34%),va
 .ocr-solve-toggle input{margin-top:5px;flex:0 0 auto;accent-color:var(--yellow)}
 @media(max-width:620px){.ocr-action-grid{grid-template-columns:1fr}.ocr-correction-row{align-items:flex-start;flex-direction:column}.ocr-correction-row .btn{width:100%}}
 
+
+#ocrSolverFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#ocrSolverFields .field{min-width:0}
+#ocrSolverQuestion{min-height:150px}
+@media(max-width:700px){#ocrSolverFields{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -82,6 +88,7 @@ body{background:radial-gradient(circle at 82% -10%,#15334a 0,transparent 34%),va
     <button class="nav-btn" data-view="analyticGeometry">هندسهٔ تحلیلی</button>
     <button class="nav-btn" data-view="solidGeometry">هندسهٔ سه‌بعدی</button>
     <button class="nav-btn" data-view="questionOCR">OCR فارسی</button>
+    <button class="nav-btn" data-view="ocrSolver">حل سؤال OCR</button>
     <button class="nav-btn" data-view="tools">ابزارها</button><button class="nav-btn" data-view="magic">مربع جادویی</button><button class="nav-btn" data-view="hypercube">ابر‌مکعب</button>
   </nav>
   <button id="installAppBtn" class="btn primary" hidden>نصب روی دستگاه</button><div class="top-status">نسخهٔ وب · قابل نصب و استفادهٔ آفلاین</div>
@@ -268,22 +275,42 @@ body{background:radial-gradient(circle at 82% -10%,#15334a 0,transparent 34%),va
     </div>
     <div class="panel stack">
       <h3 style="color:var(--yellow);margin:0">متن تشخیص‌داده‌شده</h3>
-      <p class="muted">خروجی قابل ویرایش است. چیدمان متن، عددها و علامت‌های ریاضی را با عکس اصلی مقایسه کن.</p>
-      <label class="field">متن فارسی<textarea id="ocrRecognized" rows="9" dir="rtl" placeholder="متن فارسیِ تشخیص‌داده‌شده اینجا نمایش داده می‌شود."></textarea></label>
+      <p class="muted">خروجی به‌تدریج با پایان هر صفحه به‌روز می‌شود. فاصله‌های اشتباه میان حروفِ واژه‌های شناخته‌شده اصلاح و پیشنهادهای دیگر نمایش داده می‌شوند.</p>
+      <label class="field">متن فارسی<textarea id="ocrRecognized" rows="14" dir="rtl" placeholder="متن فارسیِ تشخیص‌داده‌شده اینجا نمایش داده می‌شود."></textarea></label>
       <div id="ocrCorrectionInfo" class="notice" hidden></div>
       <div id="ocrCorrectionList" class="ocr-correction-list"></div>
       <button class="btn yellow" id="ocrApplyCorrections" type="button" disabled>اعمال همهٔ پیشنهادهای اصلاح</button>
-      <p class="muted ocr-model-note">پیشنهادگر سبک و محلی از واژه‌نامهٔ ریاضی، شباهت نویسه‌ها و بافت جمله استفاده می‌کند. متن به سرور فرستاده نمی‌شود؛ پیشنهادها قطعی نیستند و باید بازبینی شوند. این ابزار از روی خروجی OCR حدس می‌زند و دست‌خط را مستقیماً نمی‌خواند.</p>
-      <label class="ocr-solve-toggle"><input type="checkbox" id="ocrSolveAfterTransfer"> پس از انتقال، تلاش برای حل خودکار عبارت یا معادله را هم انجام بده</label>
-      <button class="btn" id="ocrSendToMath" type="button">انتقال متن ویرایش‌شده به کادر حل سؤال</button>
-      <h3 style="color:var(--yellow);margin:4px 0 0">عبارت ریاضی برای حل</h3>
-      <label class="field">عبارت را جداگانه وارد یا اصلاح کن<input id="ocrMathInput" dir="ltr" inputmode="text" placeholder="مثال: 2*x + 3 = 7"></label>
-      <div class="math-variable-preview" id="ocrMathPreview" dir="ltr">پیش‌نمایش متغیر x با قلم ریاضی</div>
-      <button class="btn primary" id="ocrSolveEdited">حل عبارت ریاضی</button>
-      <div id="ocrSolution" class="result" dir="rtl" style="text-align:right;white-space:pre-wrap">پس از واردکردن عبارت ریاضی، پاسخ و مراحل حل اینجا نمایش داده می‌شوند.</div>
+      <p class="muted ocr-model-note">پیشنهادگر سبک و محلی از واژه‌نامهٔ ریاضی، شباهت نویسه‌ها و بافت جمله استفاده می‌کند. فقط اصلاح‌های مطمئنِ فاصلهٔ حروف به‌طور خودکار انجام می‌شوند؛ پیشنهادهای دیگر باید بازبینی شوند. دست‌خط فارسی مستقیماً خوانده نمی‌شود.</p>
+      <button class="btn primary" id="ocrSendToMath" type="button">انتقال متن به صفحهٔ جداگانهٔ حل سؤال</button>
     </div>
   </div>
   <div class="notice" style="margin-top:14px">این نسخه فقط برای خواندن متن چاپی فارسی بهینه شده است و تشخیص دست‌خط فارسی را پشتیبانی نمی‌کند؛ بنابراین متن دست‌نویس ممکن است اشتباه خوانده شود یا اصلاً تشخیص داده نشود. مدل پیشرفتهٔ تشخیص دست‌خط به این سایت اضافه نشده است؛ چون به مدل پردازشی بسیار سنگین و سخت‌افزار سازگار نیاز دارد و اجرای آن روی همهٔ گوشی‌ها و رایانه‌ها تضمین‌شده نیست. برای اینکه OCR فعلی روی دستگاه‌های بیشتری قابل استفاده بماند، همین حالت سبک حفظ شده است. PDFهای چندصفحه‌ای به‌ترتیب پردازش می‌شوند؛ متن قابل انتخاب PDF مستقیماً استخراج می‌شود و صفحه‌های اسکن‌شده با OCR خوانده می‌شوند. شکست خط و فاصلهٔ پاراگراف تا حد امکان بازسازی می‌شود. نمادها و فرمول‌های ریاضی ممکن است نیاز به اصلاح دستی داشته باشند؛ خروجی را پیش از انتقال به حل‌گر بازبینی کن.</div>
+</section>
+
+<section id="ocrSolver" class="view">
+  <h1 class="page-title">محیط مستقل حل سؤال</h1>
+  <p class="page-subtitle">متن OCR را اینجا بازبینی کن، نوع مسئله را تشخیص بده و از حل‌گرهای مرحله‌ای فصل‌های ۱ تا ۵ استفاده کن. اگر تشخیص خودکار قطعی نباشد، نوع مسئله را خودت انتخاب کن.</p>
+  <div class="two-col">
+    <div class="panel stack">
+      <label class="field">متن کامل سؤال<textarea id="ocrSolverQuestion" rows="9" dir="rtl" placeholder="متن سؤال از صفحهٔ OCR به اینجا منتقل می‌شود؛ می‌توانی ویرایشش کنی."></textarea></label>
+      <div class="input-row"><button class="btn primary" id="ocrSolverAnalyze" type="button">تشخیص نوع مسئله و آماده‌سازی ورودی‌ها</button><button class="btn" id="ocrSolverClear" type="button">پاک‌کردن</button></div>
+      <div id="ocrSolverClassification" class="notice" role="status">پس از انتقال سؤال، نوع احتمالی آن اینجا نمایش داده می‌شود.</div>
+      <label class="field">نوع حل‌گر
+        <select id="ocrSolverMethod"></select>
+      </label>
+      <div id="ocrSolverFields" class="lesson-grid"></div>
+      <button class="btn primary" id="ocrSolverSolve" type="button">حل مرحله‌به‌مرحله</button>
+      <div id="ocrSolverResult" class="result" dir="rtl" style="text-align:right;white-space:pre-wrap">پاسخ و مراحل حل اینجا نمایش داده می‌شود.</div>
+      <ol id="ocrSolverSteps" style="line-height:2;margin:0;padding-right:24px"></ol>
+    </div>
+    <aside class="panel stack">
+      <h3 style="color:var(--yellow);margin:0">حل‌گرهای جزوه‌های ریاضی</h3>
+      <p>این صفحه از همان موتورهای محاسباتی مرحله‌ای حل‌گر جزوه‌ها استفاده می‌کند. تشخیص نوع سؤال از روی متن، یک حدس اولیه است؛ داده‌های عددی و انتخاب روش را پیش از حل بررسی کن.</p>
+      <div class="notice">اگر سؤال به شکل، نمودار یا استدلال چندمرحله‌ای وابسته باشد، ممکن است لازم باشد شکل و داده‌ها را دستی اصلاح کنی. در سؤال‌های پشتیبانی‌نشده، سامانه باید محدودیت را اعلام کند و جواب ساختگی نسازد.</div>
+      <button class="btn" id="ocrSolverBackToOCR" type="button">بازگشت به صفحهٔ OCR</button>
+      <button class="btn" id="ocrSolverOpenTeacher" type="button">بازکردن حل‌گر کامل جزوه‌ها</button>
+    </aside>
+  </div>
 </section>
 
 <section id="magic" class="view">
@@ -360,7 +387,7 @@ body{background:radial-gradient(circle at 82% -10%,#15334a 0,transparent 34%),va
   <div class="notice" style="margin-top:14px">این ابزارها در مرورگر اجرا می‌شوند؛ برای OCR فارسی، بارگیری اولیهٔ مدل از اینترنت لازم است.</div>
 </section>
 
-<footer class="footer"><span>ARcalculator V20 · محیط آموزش و محاسبهٔ ریاضی</span><span>اجرای ابزارها در مرورگر · OCR متن چاپی فارسی</span><a href="https://github.com/aradfallah1390-cell/ARToolkit" target="_blank" rel="noopener">کد منبع</a></footer>
+<footer class="footer"><span>ARcalculator V21 · محیط آموزش و محاسبهٔ ریاضی</span><span>اجرای ابزارها در مرورگر · OCR متن چاپی فارسی</span><a href="https://github.com/aradfallah1390-cell/ARToolkit" target="_blank" rel="noopener">کد منبع</a></footer>
 </main>
 <button id="webKeypadToggle" class="btn primary" aria-expanded="false" aria-controls="webMathKeypad" style="position:fixed;right:18px;bottom:18px;z-index:30;box-shadow:0 8px 28px #0009">⌨ صفحه‌کلید ریاضی</button>
 <div id="webMathKeypad" class="panel" hidden style="position:fixed;right:18px;bottom:76px;z-index:30;width:min(360px,calc(100vw - 36px));box-shadow:0 12px 40px #000b">
@@ -386,5 +413,6 @@ body{background:radial-gradient(circle at 82% -10%,#15334a 0,transparent 34%),va
 <script src="geometry_questions.js" defer></script>
 <script src="app.js" defer></script>
 <script src="ocr_assistant.js" defer></script>
+<script src="ocr_solver.js" defer></script>
 </body>
 </html>
