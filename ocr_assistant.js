@@ -72,7 +72,7 @@ function findSuggestions(value){
    const item={start:match.index,end:match.index+raw.length,raw,candidate,distance,score};
    if(!best||score>best.score){second=best;best=item;}else if(!second||score>second.score)second=item;
   }
-  if(best&&best.score>=0.48&&(!second||best.score-second.score>=0.025))found.push(best);
+  if(best&&best.score>=0.48)found.push(best);
  }
  return found;
 }
@@ -202,7 +202,7 @@ function extractLargestShape(source){
   if(count<65||bw<26||bh<26||boxArea<1300||bw/bh>5||bh/bw>5||density>0.42||edge.length<18)continue;
   const hull=convexHull(edge);if(hull.length<3)continue;
   const area=polygonArea(hull),ratio=area/(boxArea||1),per=perimeter(hull),circularity=per?4*Math.PI*area/(per*per):0;
-  if(ratio<0.12||ratio>0.98||circularity<0.12)continue;
+  if(ratio<0.12||ratio>1.01||circularity<0.12)continue;
   const cx=hull.reduce((sum,p)=>sum+p.x,0)/hull.length,cy=hull.reduce((sum,p)=>sum+p.y,0)/hull.length;
   const radii=hull.map(p=>Math.hypot(p.x-cx,p.y-cy)),mean=radii.reduce((a,b)=>a+b,0)/radii.length;
   const variance=radii.reduce((sum,r)=>sum+(r-mean)*(r-mean),0)/radii.length;
