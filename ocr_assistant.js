@@ -55,7 +55,7 @@ function contextBonus(previous,next,candidate){
 }
 function findSuggestions(value){
  const text=String(value||'');
- const matches=Array.from(text.matchAll(/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF‌]+/g));
+ const matches=Array.from(text.matchAll(/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF‌]+/g)).slice(0,240);
  const found=[];
  for(let i=0;i<matches.length;i++){
   const match=matches[i],raw=match[0],word=normalizeWord(raw);
@@ -73,6 +73,7 @@ function findSuggestions(value){
    if(!best||score>best.score){second=best;best=item;}else if(!second||score>second.score)second=item;
   }
   if(best&&best.score>=0.48)found.push(best);
+  if(found.length>=30)break;
  }
  return found;
 }
