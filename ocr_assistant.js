@@ -54,19 +54,20 @@ function contextBonus(previous,next,candidate){
  return bonus;
 }
 function repairTextSpacing(value){
- const parts=Array.from(String(value||'').matchAll(/[\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF\\uFB50-\\uFDFF\\uFE70-\\uFEFF‌]+|\\s+|[^\\s]+/g),m=>m[0]);
+ const parts=String(value||'').split(/(\s+)/).filter(part=>part!=='');
+ const isLetters=part=>/^[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF‌]+$/.test(part);
  const out=[];
  for(let i=0;i<parts.length;i++){
   const part=parts[i];
-  if(!/^[\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF\\uFB50-\\uFDFF\\uFE70-\\uFEFF‌]+$/.test(part)){out.push(part);continue;}
+  if(!isLetters(part)){out.push(part);continue;}
   let joined='',best=null,bestEnd=i;
   for(let j=i;j<Math.min(parts.length,i+11);j+=2){
    const word=parts[j];
-   if(!word||! /^[\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF\\uFB50-\\uFDFF\\uFE70-\\uFEFF‌]+$/.test(word))break;
+   if(!word||!isLetters(word))break;
    joined+=normalizeWord(word);
    if(joined.length>=3&&frequencies.has(joined)){best=joined;bestEnd=j;}
-   if(j+1<parts.length&&parts[j+1].includes('\\n'))break;
-   if(j+2<parts.length&&!/^\\s+$/.test(parts[j+1]||''))break;
+   if(j+1<parts.length&&/\n/.test(parts[j+1]))break;
+   if(j+2<parts.length&&!/^\s+$/.test(parts[j+1]||''))break;
   }
   if(best){out.push(best);i=bestEnd;}else out.push(part);
  }
