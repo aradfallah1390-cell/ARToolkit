@@ -124,7 +124,18 @@ function readValues(){
 function solve(){
  try{
   if(!method.value)throw new Error('ابتدا نوع مسئله را تشخیص بده یا از فهرست انتخاب کن.');
-  const output=api.solve(method.value,readValues());
+  const values=readValues();
+  if(method.value==='prime_report'){
+   const detected=extractNumbers(question.value);
+   if(detected.length>1){
+    const reports=detected.slice(0,8).map(raw=>api.solve('prime_report',{n:Number(raw)}));
+    resultBox.textContent='نتیجهٔ بررسی '+reports.length+' عدد: '+reports.map((item,index)=>detected[index]+' ← '+item.answer).join('؛ ');
+    stepsBox.replaceChildren();
+    reports.forEach((item,index)=>item.steps.forEach(step=>{const li=document.createElement('li');li.textContent='عدد '+detected[index]+': '+step;stepsBox.append(li);}));
+    return;
+   }
+  }
+  const output=api.solve(method.value,values);
   resultBox.textContent='پاسخ: '+output.answer;
   stepsBox.replaceChildren();
   (output.steps||[]).forEach(step=>{const li=document.createElement('li');li.textContent=step;stepsBox.append(li);});
