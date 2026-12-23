@@ -295,6 +295,11 @@ body{background:radial-gradient(circle at 82% -10%,#15334a 0,transparent 34%),va
       <label class="field">متن کامل سؤال<textarea id="ocrSolverQuestion" rows="9" dir="rtl" placeholder="متن سؤال از صفحهٔ OCR به اینجا منتقل می‌شود؛ می‌توانی ویرایشش کنی."></textarea></label>
       <div class="input-row"><button class="btn primary" id="ocrSolverAnalyze" type="button">تشخیص نوع مسئله و آماده‌سازی ورودی‌ها</button><button class="btn" id="ocrSolverClear" type="button">پاک‌کردن</button></div>
       <div id="ocrSolverClassification" class="notice" role="status">پس از انتقال سؤال، نوع احتمالی آن اینجا نمایش داده می‌شود.</div>
+      <h3 style="color:var(--yellow);margin:8px 0 0">محاسبهٔ مستقیم عبارت</h3>
+      <label class="field">عبارت یا معادلهٔ ساده<input id="ocrMathInput" dir="ltr" inputmode="text" placeholder="مثال: 2*x + 3 = 7"></label>
+      <div class="math-variable-preview" id="ocrMathPreview" dir="ltr">پیش‌نمایش متغیر x با قلم ریاضی</div>
+      <button class="btn" id="ocrSolveEdited" type="button">محاسبهٔ عبارت</button>
+      <div id="ocrSolution" class="result" dir="rtl" style="text-align:right;white-space:pre-wrap">نتیجهٔ محاسبهٔ مستقیم اینجا نمایش داده می‌شود.</div>
       <label class="field">نوع حل‌گر
         <select id="ocrSolverMethod"></select>
       </label>
