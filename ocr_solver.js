@@ -129,7 +129,8 @@ function solve(){
   classification.textContent+=' نتیجه بر اساس داده‌های فعلی محاسبه شد؛ داده‌ها را با صورت سؤال مقایسه کن.';
  }catch(error){resultBox.textContent='حل انجام نشد: '+(error&&error.message?error.message:'ورودی نامعتبر است.');stepsBox.replaceChildren();}
 }
-method.add(new Option('ابتدا نوع مسئله را انتخاب کن',''));\nObject.keys(specs).forEach(id=>method.add(new Option(names[id]||id,id)));
+method.add(new Option('ابتدا نوع مسئله را انتخاب کن',''));
+Object.keys(specs).forEach(id=>method.add(new Option(names[id]||id,id)));
 method.addEventListener('change',renderFields);
 classifyButton.addEventListener('click',analyze);
 solveButton.addEventListener('click',solve);
