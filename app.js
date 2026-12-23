@@ -433,6 +433,7 @@ $('#magicSavePng').onclick=saveMagicPng;$('#magicZoom').addEventListener('input'
    $('#hcNote').textContent='خطای رسم: '+edges.length+' یال به‌جای '+expected+'.';
    return;
   }
+  edges.sort((a,b)=>a.depth-b.depth);
   const minDepth=Math.min(...points.map(point=>point.z));
   const maxDepth=Math.max(...points.map(point=>point.z));
   const depthRange=Math.max(1e-8,maxDepth-minDepth);
