@@ -1,7 +1,7 @@
 {
   "product": "ARcalculator",
-  "version": "15.0.0",
-  "display_name": "ARcalculator V15",
+  "version": "14.0.0",
+  "display_name": "ARcalculator V14",
   "web": "PWA",
   "web_ui": "JavaScript application modules with HTML/CSS shell",
   "features": [
@@ -21,14 +21,8 @@
     "statistics",
     "number theory",
     "unit conversions",
-    "subtle optional interface sound effects",
-    "rotating mathematical fact card"
+    "subtle optional interface sound effects"
   ],
   "ocr_note": "Printed text recognition uses Tesseract through optional local companion service. pix2tex is for mathematical formula images and experimental handwriting only; it is not Persian freeform handwriting OCR. Typed-expression solving runs in browser JavaScript.",
-  "sound_note": "No Soundboard, music studio, ambience, metronome or file player. Only optional low-volume UI feedback effects.",
-  "release_notes": [
-    "آزمایشگاه ابرمکعب وب همان نمایشگر قبلی است؛ فقط سقف بُعد به ۷ محدود شده است.",
-    "تمام یال‌های ابرمکعب در هر فریم رسم می‌شوند؛ هیچ حالت مربع یا شکل دوبعدی به آزمایشگاه اضافه نشده است.",
-    "کاشی آمار حداکثر مربع جادویی با کارت فکت‌های ریاضی «دیسیپلین» جایگزین شده است."
-  ]
+  "sound_note": "No Soundboard, music studio, ambience, metronome or file player. Only optional low-volume UI feedback effects."
 }

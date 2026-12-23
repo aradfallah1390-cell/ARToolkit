@@ -45,12 +45,11 @@ body{background:radial-gradient(circle at 82% -10%,#15334a 0,transparent 34%),va
 @media(max-width:950px){.tools-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.tools-shortcuts{grid-template-columns:1fr}.ui-sound-label{font-size:11px}}
 
-.discipline-stat{gap:7px;align-content:center}.discipline-stat strong{font-size:20px;color:var(--yellow)}.discipline-stat span{font-size:12px;line-height:1.8}.discipline-stat .btn{justify-self:start;padding:5px 10px;font-size:11px}
 </style>
 </head>
 <body>
 <header class="topbar">
-  <div class="brand"><img class="brand-icon" src="icons/icon-192.png" alt=""><div>ARcalculator<small>محاسبه و آموزش ریاضی · نسخهٔ ۱۵</small></div></div>
+  <div class="brand"><img class="brand-icon" src="icons/icon-192.png" alt=""><div>ARcalculator<small>محاسبه و آموزش ریاضی · نسخهٔ ۱۴</small></div></div>
   <nav class="nav" aria-label="ناوبری اصلی">
     <button class="nav-btn active" data-view="home">خانه</button>
     <button class="nav-btn" data-view="learn">آموزش</button>
@@ -73,7 +72,7 @@ body{background:radial-gradient(circle at 82% -10%,#15334a 0,transparent 34%),va
     <div><div class="eyebrow">یادگیری، محاسبه، کشف</div><h1>ریاضی را <span>ساده‌تر</span> ببین.</h1><p>یک محیط یکپارچه برای محاسبهٔ علمی، یادگیری مفهومی، تمرین، رسم و بررسی هندسه، حل مسئله و کاوش ساختارهای ریاضی. همهٔ ابزارها با توضیح روشن و نمایش تصویری در دسترس‌اند.</p><div class="hero-actions"><button class="btn primary" data-go="learn">شروع یادگیری</button><button class="btn yellow" data-go="calc">بازکردن ماشین‌حساب</button><button class="btn ghost" data-go="geometry">رفتن به کارگاه هندسه</button></div></div>
     <div class="hero-art"><img class="hero-icon" src="icons/icon-512.png" alt="نشان هندسی برنامه"><div class="hero-badge one">هندسهٔ تصویری و مرحله‌به‌مرحله</div><div class="hero-badge two">محاسبه · رسم · استدلال</div></div>
   </div>
-  <div class="stats"><div class="stat"><strong>۵۲</strong><span>درس آموزشی با مثال و گام‌ها</span></div><div class="stat"><strong>۷</strong><span>بُعد در آزمایشگاه ابرمکعب</span></div><div class="stat discipline-stat"><strong>دیسیپلین</strong><span id="mathFactText" aria-live="polite">عدد ۰٫۹۹۹۹… دقیقاً برابر ۱ است؛ نه تقریباً، بلکه دقیقاً.</span><button class="btn" id="nextMathFact" type="button">فکت بعدی</button></div><div class="stat"><strong>۳</strong><span>کارگاه هندسه: دوبعدی، تحلیلی، فضایی</span></div></div>
+  <div class="stats"><div class="stat"><strong>۵۲</strong><span>درس آموزشی با مثال و گام‌ها</span></div><div class="stat"><strong>۱۲</strong><span>بُعد در آزمایشگاه ابرمکعب</span></div><div class="stat"><strong>۱۰۰×۱۰۰</strong><span>حداکثر مربع جادویی</span></div><div class="stat"><strong>۳</strong><span>کارگاه هندسه: دوبعدی، تحلیلی، فضایی</span></div></div>
   <div class="section-head"><div><h2>از کجا شروع کنیم؟</h2><p>ابزار موردنیازت را انتخاب کن.</p></div></div>
   <div class="grid">
     <article class="card" data-go="learn"><div class="icon">✦</div><h3>مرکز آموزش ریاضی</h3><p>روش‌های محاسباتی، کسر، درصد، جبر، هندسه و حل مسئله با مثال و گام‌های قابل دنبال‌کردن.</p><span class="tag">آموزش تصویری</span></article>
@@ -271,7 +270,7 @@ body{background:radial-gradient(circle at 82% -10%,#15334a 0,transparent 34%),va
 
 <section id="hypercube" class="view">
   <h1 class="page-title">آزمایشگاه ابرمکعب</h1>
-  <p class="page-subtitle">شمارش دقیق رأس‌ها و یال‌ها برای بُعدهای ۱ تا ۷، همراه با فرافکنی ریاضیِ سه‌بعدی به صفحه. اندازهٔ نمایش با تغییر بُعد ثابت می‌ماند؛ تصویر، خودِ فضای ۱۲بُعدی نیست بلکه تصویر فرافکنی‌شدهٔ آن است.</p>
+  <p class="page-subtitle">شمارش دقیق و نمایش همهٔ رأس‌ها و یال‌های ابرمکعب برای بُعدهای ۱ تا ۷، همراه با فرافکنی چرخان سه‌بعدی به صفحه؛ هیچ یالی از رسم حذف نمی‌شود.</p>
   <div class="panel stack">
     <div class="input-row">
       <label class="field" style="min-width:220px">بُعد: <output id="hcDimensionValue">۴</output><input id="hcDimension" type="range" min="1" max="7" step="1" value="4"></label>

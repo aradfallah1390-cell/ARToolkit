@@ -308,10 +308,43 @@ $('#magicSavePng').onclick=saveMagicPng;$('#magicZoom').addEventListener('input'
  function resizeHypercubeCanvas(){const ratio=Math.max(1,window.devicePixelRatio||1),w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight);if(canvas.width!==Math.round(w*ratio)||canvas.height!==Math.round(h*ratio)){canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio)}ctx.setTransform(ratio,0,0,ratio,0,0);render()}
  function projectAxis(n,j){if(n===1)return [1,0,0];if(n===2)return j===0?[1,0,0]:[0,1,0];const a=2*Math.PI*j/n;return [1/Math.sqrt(n),Math.sqrt(2/n)*Math.cos(a),Math.sqrt(2/n)*Math.sin(a)]}
  function projectedBase(){const n=dimension,count=1<<n,axes=Array.from({length:n},(_,j)=>projectAxis(n,j)),pts=new Array(count);for(let mask=0;mask<count;mask++){const coords=new Float64Array(n);for(let j=0;j<n;j++)coords[j]=(mask&(1<<j))?1:-1;if(n>1){const a=0,b=n-1,theta=angle*.72,c=Math.cos(theta),s=Math.sin(theta),x=coords[a],y=coords[b];coords[a]=x*c-y*s;coords[b]=x*s+y*c;}let x=0,y=0,z=0;for(let j=0;j<n;j++){x+=coords[j]*axes[j][0];y+=coords[j]*axes[j][1];z+=coords[j]*axes[j][2];}const cam=angle*.28,cc=Math.cos(cam),ss=Math.sin(cam),xx=x*cc-z*ss,zz=x*ss+z*cc;pts[mask]={x:xx,y:y*.94-zz*.34,z:y*.34+zz*.94};}return pts}
- function render(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;ctx.clearRect(0,0,w,h);const base=projectedBase(),iso=base.map(p=>({x:(p.x-p.y)*.70710678,y:(p.x+p.y)*.40824829-p.z*.81649658,z:p.z}));let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;for(const p of iso){minX=Math.min(minX,p.x);maxX=Math.max(maxX,p.x);minY=Math.min(minY,p.y);maxY=Math.max(maxY,p.y)}const spanX=Math.max(1e-8,maxX-minX),spanY=Math.max(1e-8,maxY-minY),scale=Math.min(w*.82/spanX,h*.78/spanY),cx=(minX+maxX)/2,cy=(minY+maxY)/2,pts=iso.map(p=>({x:w/2+(p.x-cx)*scale,y:h/2+(p.y-cy)*scale,z:p.z}));
-  ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();for(let mask=0;mask<pts.length;mask++)for(let axis=0;axis<dimension;axis++){const next=mask^(1<<axis);if(mask<next){const a=pts[mask],b=pts[next];ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y)}}ctx.lineWidth=dimension>=10?.7:dimension>=7?1:1.55;ctx.strokeStyle=dimension>=10?'rgba(100,210,235,.42)':dimension>=7?'rgba(100,210,235,.58)':'rgba(255,211,111,.78)';ctx.stroke();
-  // Subtle projected face diagonals are intentionally absent; only true cube edges are drawn.
-  ctx.fillStyle='#e7eff8';ctx.font='12px Tahoma';ctx.textAlign='center';ctx.fillText(`فرافکنی کامل ساختار ${dimension} بُعدی · ${pts.length.toLocaleString('fa-IR')} رأس · ${ (dimension*2**(dimension-1)).toLocaleString('fa-IR')} یال`,w/2,h-12);
+ function render(){
+  const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
+  ctx.clearRect(0,0,w,h);
+  const base=projectedBase();
+  const iso=base.map(p=>({x:(p.x-p.y)*.70710678,y:(p.x+p.y)*.40824829-p.z*.81649658,z:p.z}));
+  let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;
+  for(const p of iso){minX=Math.min(minX,p.x);maxX=Math.max(maxX,p.x);minY=Math.min(minY,p.y);maxY=Math.max(maxY,p.y)}
+  const spanX=Math.max(1e-8,maxX-minX),spanY=Math.max(1e-8,maxY-minY);
+  const scale=Math.min(w*.82/spanX,h*.76/spanY),cx=(minX+maxX)/2,cy=(minY+maxY)/2;
+  const pts=iso.map(p=>({x:w/2+(p.x-cx)*scale,y:h/2+(p.y-cy)*scale,z:p.z}));
+
+  // Draw every genuine hypercube edge separately: dark outline first, then an opaque axis color.
+  // No edge filtering, depth hiding, or edge decimation is used.
+  ctx.lineCap='round';ctx.lineJoin='round';
+  const edgeWidth=dimension>=7?1.9:dimension>=5?2.25:2.8;
+  for(let axis=0;axis<dimension;axis++){
+   ctx.beginPath();
+   for(let mask=0;mask<pts.length;mask++){
+    if((mask&(1<<axis))!==0)continue;
+    const a=pts[mask],b=pts[mask|(1<<axis)];
+    ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);
+   }
+   ctx.strokeStyle='rgba(5,12,24,.98)';ctx.lineWidth=edgeWidth+2.2;ctx.stroke();
+   ctx.strokeStyle=`hsl(${Math.round(axis*360/dimension)} 92% 70%)`;ctx.lineWidth=edgeWidth;ctx.stroke();
+  }
+
+  // Keep every vertex visible above the edges in every animation frame.
+  const vertexRadius=dimension>=7?2.35:dimension>=5?2.8:3.4;
+  for(const p of pts){
+   ctx.beginPath();ctx.arc(p.x,p.y,vertexRadius+1.15,0,Math.PI*2);
+   ctx.fillStyle='rgba(4,11,22,.98)';ctx.fill();
+   ctx.beginPath();ctx.arc(p.x,p.y,vertexRadius,0,Math.PI*2);
+   ctx.fillStyle='#fff4c7';ctx.fill();
+  }
+  const edgeCount=dimension*2**(dimension-1);
+  ctx.fillStyle='#e7eff8';ctx.font='12px Tahoma';ctx.textAlign='center';
+  ctx.fillText(`نمایش همهٔ ${pts.length.toLocaleString('fa-IR')} رأس و ${edgeCount.toLocaleString('fa-IR')} یال · بُعد ${dimension}`,w/2,h-12);
  }
  slider.addEventListener('input',()=>{dimension=Number(slider.value);updateCounts();render()});$('#hcPause').addEventListener('click',()=>{running=!running;$('#hcPause').textContent=running?'توقف چرخش':'ادامهٔ چرخش';if(running&&!raf)raf=requestAnimationFrame(frame)});$('#hcReset').addEventListener('click',()=>{angle=0;render()});
  function frame(t){raf=0;if(!running||!visible)return;if(t-last>40){angle+=.008;render();last=t}raf=requestAnimationFrame(frame)}
@@ -556,31 +589,3 @@ window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();def
 installButton?.addEventListener('click',async()=>{if(!deferredInstallPrompt){$('#ocrStatus').textContent='برای نصب دستی، از منوی مرورگر گزینهٔ Install app یا Add to Home Screen را انتخاب کن.';return}deferredInstallPrompt.prompt();const choice=await deferredInstallPrompt.userChoice;installButton.hidden=true;deferredInstallPrompt=null;});
 window.addEventListener('appinstalled',()=>{installButton.hidden=true;deferredInstallPrompt=null});
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{}));}
-
-
-// V15: کوتاه‌فکت‌های ریاضی در کارت دیسیپلین
-(()=>{
- const text=document.querySelector('#mathFactText');
- const button=document.querySelector('#nextMathFact');
- if(!text||!button)return;
- const facts=[
-  'عدد ۰٫۹۹۹۹… دقیقاً برابر ۱ است؛ نه تقریباً، بلکه دقیقاً.',
-  'عدد اولِ بعدی را هرقدر بزرگ پیدا کنی، باز هم عدد اول دیگری وجود دارد؛ اعداد اول پایان ندارند.',
-  'در یک صفحهٔ شطرنج ۶۴ خانه وجود دارد؛ اما تعداد راه‌های چیدن ۸ وزیر بدون تهدید همدیگر فقط ۹۲ حالت است.',
-  'عدد ۱۷۲۹ کوچک‌ترین عددی است که به دو روش متفاوت، مجموع دو مکعب مثبت است: ۱³+۱۲³ و ۹³+۱۰³.',
-  'جذر ۲ عددی گنگ است؛ یعنی هیچ کسرِ دقیقِ دو عدد صحیحی برابر با آن نیست.',
-  'اگر ۲ را ۱۰ بار در خودش ضرب کنی، ۱۰۲۴ به دست می‌آید؛ به همین دلیل یک کیلوبایتِ دودویی ۱۰۲۴ بایت است.',
-  'عدد ۶۱۷۴ یک شگفتی چهاررقمی است: با مرتب‌کردن رقم‌ها و کم‌کردن عدد کوچک‌تر از بزرگ‌تر، معمولاً حداکثر در ۷ گام به ۶۱۷۴ می‌رسی؛ به شرط آن‌که همهٔ رقم‌ها یکسان نباشند.',
-  'مجموع زاویه‌های داخلی هر مثلث روی صفحهٔ اقلیدسی دقیقاً ۱۸۰ درجه است؛ حتی اگر مثلث خیلی کج یا باریک باشد.',
-  'تعداد قطرهای یک n-ضلعی برابر n(n−۳)/۲ است؛ مثلاً یک ۱۰ضلعی ۳۵ قطر دارد.',
-  'عدد پی فقط ۳٫۱۴ نیست؛ رقم‌های اعشاری آن بی‌پایان‌اند و هیچ الگوی تکراریِ دوره‌ای ندارند.',
-  'در هر گروهِ ۲۳ نفره، احتمال این‌که دست‌کم دو نفر روز تولد یکسان داشته باشند بیشتر از ۵۰٪ است؛ با فرض توزیع یکنواخت روزهای سال.',
-  'عدد گوگول برابر ۱۰ به توان ۱۰۰ است؛ یعنی ۱ و بعد از آن ۱۰۰ صفر.'
- ];
- let current=0;
- button.addEventListener('click',()=>{
-  let next=current;
-  if(facts.length>1){while(next===current)next=Math.floor(Math.random()*facts.length)}
-  current=next;text.textContent=facts[current];
- });
-})();
