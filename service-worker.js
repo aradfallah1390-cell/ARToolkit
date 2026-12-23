@@ -1,6 +1,6 @@
-const CACHE_NAME = 'arcalculator-v20-cache-3';
+const CACHE_NAME = 'arcalculator-v21-cache-1';
 const APP_FILES = [
-  './', './index.html', './VERSION.json', './lessons.js', './grade8_curriculum.js', './grade8_questions.js', './teacher_materials.js', './geometry_questions.js', './app.js', './ocr_assistant.js', './manifest.webmanifest', './teacher_resources/source_catalog.json',
+  './', './index.html', './VERSION.json', './lessons.js', './grade8_curriculum.js', './grade8_questions.js', './teacher_materials.js', './geometry_questions.js', './app.js', './ocr_assistant.js', './ocr_solver.js', './manifest.webmanifest', './teacher_resources/source_catalog.json',
   './icons/icon-192.png', './icons/icon-512.png', './icons/favicon-32.png',
   './teacher_resources/original_pdfs/bahonar1_mehr_grade8_exam.pdf',
   './teacher_resources/original_pdfs/chapter1_rational_advanced_set3.pdf',
