@@ -1,2 +1,0 @@
-# ARToolkit
-ARcalculator is a modern Persian educational platform designed for students. It provides smart mathematical tools, interactive calculators, geometry, algebra, educational lessons, practice exercises, and useful learning resources. With a beautiful responsive design, Persian RTL interface, and easy navigation, it makes learning mathematics simpler, faster, and more enjoyable.
