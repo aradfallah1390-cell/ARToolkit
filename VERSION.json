@@ -31,4 +31,4 @@
   "hypercube_note": "Dimension 0 is rendered as one point with zero edges. Dimensions 1–7 generate exactly 2^n vertices and n*2^(n-1) edges. The projection uses symmetric axis directions, multi-plane rotation, mild perspective, straight edge segments, and depth shading. No edge is curved or shifted to separate overlaps.",
   "homepage_note": "The rotating Math Fun Facts panel occupies the former homepage statistics area. The magic-square and hypercube tools remain available in their own sections.",
   "source_note": "The GitHub repository is public; source files are available at https://github.com/aradfallah1390-cell/ARToolkit."
-}\n
+}
