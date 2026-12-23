@@ -654,7 +654,7 @@ function geoRenderSolvedDiagram(shape,v,known,target){
  async function extractPdfText(page){
    try{const content=await page.getTextContent(),items=(content.items||[]).filter(x=>String(x.str||'').trim());if(items.length<4)return '';
      const rows=[];for(const item of items){const y=Number(item.transform?.[5])||0;let row=rows.find(r=>Math.abs(r.y-y)<4);if(!row){row={y,items:[]};rows.push(row);}row.items.push(item);}
-     rows.sort((a,b)=>b.y-a.y);return rows.map(row=>row.items.sort((a,b)=>a.transform[4]-b.transform[4]).map(x=>cleanPersianText(x.str)).filter(Boolean).join(' ')).filter(Boolean).join('\n').trim();
+     rows.sort((a,b)=>b.y-a.y);return rows.map(row=>row.items.map(x=>cleanPersianText(x.str)).filter(Boolean).join(' ')).filter(Boolean).join('\n').trim();
    }catch{return '';}
  }
  fileInput.addEventListener('change',async()=>{
