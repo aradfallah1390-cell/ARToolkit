@@ -66,7 +66,7 @@ function findSuggestions(value){
   for(const [candidate,frequency] of dictionary){
    if(Math.abs(candidate.length-word.length)>2)continue;
    const distance=weightedDistance(word,candidate);
-   const limit=word.length>=8?2.15:word.length>=6?1.65:1.15;
+   const limit=word.length>=8?2.15:word.length>=5?1.55:1.15;
    if(distance>limit)continue;
    const score=(1-distance/Math.max(word.length,candidate.length))*0.82+Math.min(frequency,12)*0.008+contextBonus(previous,next,candidate);
    const item={start:match.index,end:match.index+raw.length,raw,candidate,distance,score};
@@ -210,7 +210,7 @@ function extractLargestShape(source){
   const radialVariation=mean?Math.sqrt(variance)/mean:1;
   const points=simplifyClosed(hull,Math.max(2,Math.max(bw,bh)*0.035));
   let kind='چندضلعی',circle=false,ellipse=false;
-  if(circularity>0.83&&radialVariation<0.18){if(Math.abs(bw/bh-1)<0.16){kind='دایره';circle=true;}else{kind='بیضی';ellipse=true;}}
+  if(points.length>=7&&circularity>0.68&&radialVariation<0.24){if(Math.abs(bw/bh-1)<0.16){kind='دایره';circle=true;}else{kind='بیضی';ellipse=true;}}
   else if(points.length===3)kind='مثلث';
   else if(points.length===4){
    const angles=[];
