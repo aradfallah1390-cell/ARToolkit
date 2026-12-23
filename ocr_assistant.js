@@ -177,7 +177,7 @@ function extractLargestShape(source){
   hist[g]++;
   if(x===0||y===0||x===w-1||y===h-1){border+=g;borderCount++;}
  }
- const threshold=otsuThreshold(hist,total),background=border/(borderCount||1);
+ const threshold=Math.max(80,Math.min(210,otsuThreshold(hist,total))),background=border/(borderCount||1);
  const darkBackground=background<127;
  const binary=new Uint8Array(total);
  for(let i=0;i<total;i++){const p=i*4,g=data[p]*0.299+data[p+1]*0.587+data[p+2]*0.114;binary[i]=darkBackground?g>threshold+8:g<threshold-4?1:0;}
