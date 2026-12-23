@@ -484,7 +484,9 @@ $('#magicSavePng').onclick=saveMagicPng;$('#magicZoom').addEventListener('input'
  requestAnimationFrame(resizeHypercubeCanvas);
  raf=requestAnimationFrame(frame);
  window.resizeHypercubeCanvas=resizeHypercubeCanvas;
-})();\n\n// V11 floating mathematical keypad
+})();
+
+// V11 floating mathematical keypad
 (()=>{const panel=$('#webMathKeypad'),toggle=$('#webKeypadToggle'),grid=$('#webKeypadGrid');if(!panel||!toggle||!grid)return;const keys=['7','8','9','÷','⌫','4','5','6','×','(', '1','2','3','−',')','0','.','+','^','√(','π','e','!','%','Ans','sqrt(','sin(','cos(','tan(','log(','ln(','کسر','توان','جذر','پاک‌کردن','='];
 keys.forEach(k=>{const b=document.createElement('button');b.className='btn';b.textContent=k;b.style.padding='7px 3px';b.addEventListener('click',()=>{const input=$('#calcInput');if(k==='='){$('#calcRun').click();return}if(k==='⌫')input.value=input.value.slice(0,-1);else if(k==='پاک‌کردن')input.value='';else if(k==='کسر')input.value+='()/()';else if(k==='توان')input.value+='^()';else if(k==='جذر')input.value+='sqrt()';else input.value+=({'÷':'/','×':'*','−':'-','√(':'sqrt(','π':'pi','Ans':'ans'}[k]??k);input.focus();});grid.append(b)});
 const show=()=>{panel.hidden=!panel.hidden;toggle.setAttribute('aria-expanded',String(!panel.hidden))};toggle.addEventListener('click',show);$('#webKeypadClose').addEventListener('click',()=>{panel.hidden=true;toggle.setAttribute('aria-expanded','false')});document.addEventListener('keydown',e=>{if(e.key==='Escape')panel.hidden=true});})();
