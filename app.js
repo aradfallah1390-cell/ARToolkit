@@ -611,41 +611,102 @@ function geoRenderSolvedDiagram(shape,v,known,target){
  shape.addEventListener('change',build);unit.addEventListener('change',build);$('#solidCalculate').addEventListener('click',calculate);build();
 })();
 
-// Browser-only Persian OCR plus local image preparation. Recognition remains explicitly print-text only.
+// Browser-only Persian OCR: image + multi-page PDF, with geometry-aware line and paragraph spacing.
 (()=>{
  const fileInput=$('#ocrFile');if(!fileInput)return;
  const recognizeButton=$('#ocrRecognize'),clearButton=$('#ocrClear'),status=$('#ocrStatus');
  const previewWrap=$('#ocrImageWrap'),canvas=$('#ocrPreviewCanvas'),ctx=canvas.getContext('2d',{willReadFrequently:true});
  const cropButton=$('#ocrCrop'),rotateButton=$('#ocrRotate'),resetButton=$('#ocrResetImage'),contrast=$('#ocrContrast');
- let initialCanvas=null,originalCanvas=null,workingCanvas=null,worker=null,workerPromise=null,scriptPromise=null,selection=null,dragStart=null;
+ const pageControls=$('#ocrPdfControls'),pageLabel=$('#ocrPdfPageLabel'),prevPage=$('#ocrPdfPrev'),nextPage=$('#ocrPdfNext');
+ let initialCanvas=null,originalCanvas=null,workingCanvas=null,worker=null,workerPromise=null,scriptPromise=null,pdfjsPromise=null,pdfDocument=null,pdfPage=1,selection=null,dragStart=null,activeFile=null;
  const TESSERACT_CDN='https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/tesseract.min.js';
  const TESSERACT_FALLBACK='https://unpkg.com/tesseract.js@7.0.0/dist/tesseract.min.js';
+ const PDFJS_CDN='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs';
+ const PDFJS_WORKER='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs';
  function setStatus(message){status.textContent=message;}
  function makeCanvas(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c;}
  function copyCanvas(source){const c=makeCanvas(source.width,source.height);c.getContext('2d').drawImage(source,0,0);return c;}
  function drawPreview(){if(!workingCanvas)return;canvas.width=workingCanvas.width;canvas.height=workingCanvas.height;ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(workingCanvas,0,0);if(selection){ctx.save();ctx.strokeStyle='#ff3038';ctx.lineWidth=Math.max(2,canvas.width/500);ctx.setLineDash([8,5]);ctx.strokeRect(selection.x,selection.y,selection.w,selection.h);ctx.restore();}}
- function setImageControls(on){recognizeButton.disabled=!on;cropButton.disabled=!on;rotateButton.disabled=!on;resetButton.disabled=!on;contrast.disabled=!on;}
+ function setImageControls(on){recognizeButton.disabled=!on;cropButton.disabled=!on||!!pdfDocument;rotateButton.disabled=!on;resetButton.disabled=!on;contrast.disabled=!on;}
  function applyContrast(value){if(!originalCanvas)return;const factor=(259*(value+255))/(255*(259-value));const image=originalCanvas.getContext('2d',{willReadFrequently:true}).getImageData(0,0,originalCanvas.width,originalCanvas.height);const d=image.data;for(let i=0;i<d.length;i+=4){for(let k=0;k<3;k++)d[i+k]=Math.max(0,Math.min(255,factor*(d[i+k]-128)+128));}workingCanvas=makeCanvas(originalCanvas.width,originalCanvas.height);workingCanvas.getContext('2d').putImageData(image,0,0);selection=null;drawPreview();}
  function loadScript(url){return new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=url;script.async=true;script.crossOrigin='anonymous';script.onload=resolve;script.onerror=()=>{script.remove();reject(new Error('بارگیری کتابخانهٔ OCR ناموفق بود.'));};document.head.append(script);});}
  async function loadTesseract(){if(window.Tesseract)return window.Tesseract;if(scriptPromise)return scriptPromise;scriptPromise=(async()=>{try{await loadScript(TESSERACT_CDN)}catch{await loadScript(TESSERACT_FALLBACK)}if(!window.Tesseract||typeof window.Tesseract.createWorker!=='function')throw new Error('موتور OCR بارگیری نشد.');return window.Tesseract;})();try{return await scriptPromise}catch(e){scriptPromise=null;throw e;}}
- async function getWorker(){if(worker)return worker;if(workerPromise)return workerPromise;workerPromise=(async()=>{const api=await loadTesseract();const instance=await api.createWorker('fas',1,{logger:event=>{if(!event?.status)return;const pct=Number.isFinite(event.progress)?` ${Math.round(event.progress*100)}٪`:'';if(event.status==='loading language traineddata')setStatus('در حال بارگیری مدل فارسی…'+pct);else if(event.status==='loading tesseract core')setStatus('در حال آماده‌سازی موتور OCR…'+pct);else if(event.status==='recognizing text')setStatus('در حال خواندن متن چاپی فارسی…'+pct);else setStatus('آماده‌سازی OCR: '+event.status+pct);}});await instance.setParameters({preserve_interword_spaces:'1',user_defined_dpi:'300'});worker=instance;return instance;})();try{return await workerPromise}catch(e){workerPromise=null;throw e;}}
- fileInput.addEventListener('change',()=>{const file=fileInput.files?.[0];if(!file){setImageControls(false);return;}if(!/^image\/(png|jpeg|webp|bmp)$/.test(file.type)||file.size>20*1024*1024){setStatus('فقط تصویر PNG، JPG، WEBP یا BMP تا حجم ۲۰ مگابایت پذیرفته می‌شود.');setImageControls(false);return;}const url=URL.createObjectURL(file),img=new Image();img.onload=()=>{const scale=Math.min(1,2400/Math.max(img.naturalWidth,img.naturalHeight));initialCanvas=makeCanvas(Math.max(1,Math.round(img.naturalWidth*scale)),Math.max(1,Math.round(img.naturalHeight*scale)));initialCanvas.getContext('2d').drawImage(img,0,0,initialCanvas.width,initialCanvas.height);originalCanvas=copyCanvas(initialCanvas);URL.revokeObjectURL(url);contrast.value='100';$('#ocrContrastValue').textContent='۱۰۰٪';applyContrast(100);previewWrap.hidden=false;setImageControls(true);setStatus('تصویر آماده است. می‌توانی آن را برش بدهی، بچرخانی یا کنتراست را تغییر دهی.');};img.onerror=()=>{URL.revokeObjectURL(url);setStatus('تصویر قابل خواندن نیست.');setImageControls(false);};img.src=url;});
+ async function loadPdfJs(){if(pdfjsPromise)return pdfjsPromise;pdfjsPromise=import(PDFJS_CDN).then(api=>{api.GlobalWorkerOptions.workerSrc=PDFJS_WORKER;return api;}).catch(()=>{pdfjsPromise=null;throw new Error('کتابخانهٔ خواندن PDF بارگیری نشد؛ اتصال اینترنت را بررسی کن.');});return pdfjsPromise;}
+ async function getWorker(){if(worker)return worker;if(workerPromise)return workerPromise;workerPromise=(async()=>{const api=await loadTesseract();const instance=await api.createWorker('fas',1,{logger:event=>{if(!event?.status)return;const pct=Number.isFinite(event.progress)?` ${Math.round(event.progress*100)}٪`:'';if(event.status==='loading language traineddata')setStatus('در حال بارگیری مدل فارسی…'+pct);else if(event.status==='loading tesseract core')setStatus('در حال آماده‌سازی موتور OCR…'+pct);else if(event.status==='recognizing text')setStatus('در حال تشخیص متن فارسی…'+pct);else setStatus('آماده‌سازی OCR: '+event.status+pct);}});await instance.setParameters({preserve_interword_spaces:'1',user_defined_dpi:'300'});worker=instance;return instance;})();try{return await workerPromise}catch(e){workerPromise=null;throw e;}}
+ function cleanPersianText(value){return String(value||'').replace(/[^؀-ۿݐ-ݿࢠ-ࣿ‌‏‪-‮0-9۰-۹٠-٩xX\s.,،؛:!?؟()\[\]{}+\-−=×÷/%^√π٪<>≤≥±≠∑∫°]/g,'').replace(/[ \t]+/g,' ').trim();}
+ function formatRecognizedLines(data){
+   const lines=(data?.lines||[]).map(line=>({text:cleanPersianText(line.text),top:Number(line.bbox?.y0)||0,bottom:Number(line.bbox?.y1)||0,height:Math.max(1,(Number(line.bbox?.y1)||0)-(Number(line.bbox?.y0)||0))})).filter(line=>line.text).sort((a,b)=>a.top-b.top);
+   if(!lines.length)return cleanPersianText(data?.text).replace(/\n{3,}/g,'\n\n');
+   const heights=lines.map(x=>x.height).sort((a,b)=>a-b),median=heights[Math.floor(heights.length/2)]||24;
+   let output='',previous=null;
+   for(const line of lines){if(previous){const gap=line.top-previous.bottom;output+=(gap>median*0.9?'\n\n':'\n');}output+=line.text;previous=line;}
+   return output.trim();
+ }
+ async function renderPdfPage(number){
+   if(!pdfDocument)return;
+   const page=await pdfDocument.getPage(number),viewport=page.getViewport({scale:Math.min(2.2,2200/page.getViewport({scale:1}).width)}),c=makeCanvas(Math.ceil(viewport.width),Math.ceil(viewport.height));
+   await page.render({canvasContext:c.getContext('2d',{willReadFrequently:true}),viewport}).promise;
+   initialCanvas=copyCanvas(c);originalCanvas=copyCanvas(c);workingCanvas=copyCanvas(c);selection=null;
+   contrast.value='100';$('#ocrContrastValue').textContent='۱۰۰٪';drawPreview();previewWrap.hidden=false;
+   pageLabel.textContent=`صفحه ${number} از ${pdfDocument.numPages}`;prevPage.disabled=number<=1;nextPage.disabled=number>=pdfDocument.numPages;
+   setImageControls(true);cropButton.disabled=true;
+ }
+ async function extractPdfText(page){
+   try{const content=await page.getTextContent(),items=(content.items||[]).filter(x=>String(x.str||'').trim());if(items.length<4)return '';
+     const rows=[];for(const item of items){const y=Number(item.transform?.[5])||0;let row=rows.find(r=>Math.abs(r.y-y)<4);if(!row){row={y,items:[]};rows.push(row);}row.items.push(item);}
+     rows.sort((a,b)=>b.y-a.y);return rows.map(row=>row.items.sort((a,b)=>a.transform[4]-b.transform[4]).map(x=>cleanPersianText(x.str)).filter(Boolean).join(' ')).filter(Boolean).join('\n').trim();
+   }catch{return '';}
+ }
+ fileInput.addEventListener('change',async()=>{
+   const file=fileInput.files?.[0];if(!file){setImageControls(false);return;}
+   activeFile=file;pdfDocument=null;pageControls.hidden=true;pageLabel.textContent='';
+   if(file.type==='application/pdf'||file.name.toLowerCase().endsWith('.pdf')){
+     if(file.size>35*1024*1024){setStatus('حجم PDF باید کمتر از ۳۵ مگابایت باشد.');setImageControls(false);return;}
+     try{setStatus('در حال بازکردن فایل PDF…');const api=await loadPdfJs();pdfDocument=await api.getDocument({data:await file.arrayBuffer(),useSystemFonts:true}).promise;if(pdfDocument.numPages>80){pdfDocument=null;throw new Error('برای جلوگیری از مصرف بیش از حد حافظه، هر بار حداکثر ۸۰ صفحه انتخاب کن.');}pdfPage=1;pageControls.hidden=false;await renderPdfPage(1);setStatus(`فایل PDF با ${pdfDocument.numPages} صفحه باز شد. با «خواندن متن فارسی» همهٔ صفحه‌ها به‌ترتیب پردازش می‌شوند.`);}catch(error){pdfDocument=null;pageControls.hidden=true;setImageControls(false);setStatus('فایل PDF باز نشد: '+String(error?.message||error));}
+     return;
+   }
+   if(!/^image\/(png|jpeg|webp|bmp)$/.test(file.type)||file.size>20*1024*1024){setStatus('فقط تصویر PNG، JPG، WEBP یا BMP تا حجم ۲۰ مگابایت یا فایل PDF تا ۳۵ مگابایت پذیرفته می‌شود.');setImageControls(false);return;}
+   const url=URL.createObjectURL(file),img=new Image();img.onload=()=>{const scale=Math.min(1,2400/Math.max(img.naturalWidth,img.naturalHeight));initialCanvas=makeCanvas(Math.max(1,Math.round(img.naturalWidth*scale)),Math.max(1,Math.round(img.naturalHeight*scale)));initialCanvas.getContext('2d').drawImage(img,0,0,initialCanvas.width,initialCanvas.height);originalCanvas=copyCanvas(initialCanvas);URL.revokeObjectURL(url);contrast.value='100';$('#ocrContrastValue').textContent='۱۰۰٪';applyContrast(100);previewWrap.hidden=false;setImageControls(true);pageControls.hidden=true;setStatus('تصویر آماده است. می‌توانی آن را برش بدهی، بچرخانی یا کنتراست را تغییر دهی.');};img.onerror=()=>{URL.revokeObjectURL(url);setStatus('تصویر قابل خواندن نیست.');setImageControls(false);};img.src=url;
+ });
+ prevPage.addEventListener('click',async()=>{if(pdfDocument&&pdfPage>1){pdfPage--;await renderPdfPage(pdfPage);}});
+ nextPage.addEventListener('click',async()=>{if(pdfDocument&&pdfPage<pdfDocument.numPages){pdfPage++;await renderPdfPage(pdfPage);}});
  canvas.addEventListener('pointerdown',event=>{if(!workingCanvas)return;const r=canvas.getBoundingClientRect(),x=(event.clientX-r.left)*canvas.width/r.width,y=(event.clientY-r.top)*canvas.height/r.height;dragStart={x,y};selection={x,y,w:0,h:0};canvas.setPointerCapture(event.pointerId);drawPreview();});
  canvas.addEventListener('pointermove',event=>{if(!dragStart)return;const r=canvas.getBoundingClientRect(),x=(event.clientX-r.left)*canvas.width/r.width,y=(event.clientY-r.top)*canvas.height/r.height;selection={x:Math.min(dragStart.x,x),y:Math.min(dragStart.y,y),w:Math.abs(x-dragStart.x),h:Math.abs(y-dragStart.y)};drawPreview();});
  const finishCropDrag=()=>{dragStart=null;};canvas.addEventListener('pointerup',finishCropDrag);canvas.addEventListener('pointercancel',finishCropDrag);
- cropButton.addEventListener('click',()=>{if(!workingCanvas||!selection||selection.w<12||selection.h<12){setStatus('برای برش، یک ناحیهٔ بزرگ‌تر روی تصویر انتخاب کن.');return;}const c=makeCanvas(Math.round(selection.w),Math.round(selection.h));c.getContext('2d').drawImage(workingCanvas,selection.x,selection.y,selection.w,selection.h,0,0,c.width,c.height);workingCanvas=c;originalCanvas=makeCanvas(c.width,c.height);originalCanvas.getContext('2d').drawImage(c,0,0);selection=null;drawPreview();setStatus('برش تصویر اعمال شد.');});
- rotateButton.addEventListener('click',()=>{if(!workingCanvas)return;const c=makeCanvas(workingCanvas.height,workingCanvas.width),g=c.getContext('2d');g.translate(c.width/2,c.height/2);g.rotate(Math.PI/2);g.drawImage(workingCanvas,-workingCanvas.width/2,-workingCanvas.height/2);workingCanvas=c;originalCanvas=makeCanvas(c.width,c.height);originalCanvas.getContext('2d').drawImage(c,0,0);selection=null;contrast.value='100';$('#ocrContrastValue').textContent='۱۰۰٪';drawPreview();setStatus('تصویر ۹۰ درجه چرخانده شد.');});
+ cropButton.addEventListener('click',()=>{if(!workingCanvas||!selection||selection.w<12||selection.h<12){setStatus('برای برش، یک ناحیهٔ بزرگ‌تر روی تصویر انتخاب کن.');return;}const c=makeCanvas(Math.round(selection.w),Math.round(selection.h));c.getContext('2d').drawImage(workingCanvas,selection.x,selection.y,selection.w,selection.h,0,0,c.width,c.height);workingCanvas=c;originalCanvas=copyCanvas(c);selection=null;drawPreview();setStatus('برش تصویر اعمال شد.');});
+ rotateButton.addEventListener('click',()=>{if(!workingCanvas)return;const c=makeCanvas(workingCanvas.height,workingCanvas.width),g=c.getContext('2d');g.translate(c.width/2,c.height/2);g.rotate(Math.PI/2);g.drawImage(workingCanvas,-workingCanvas.width/2,-workingCanvas.height/2);workingCanvas=c;originalCanvas=copyCanvas(c);selection=null;contrast.value='100';$('#ocrContrastValue').textContent='۱۰۰٪';drawPreview();setStatus('تصویر ۹۰ درجه چرخانده شد.');});
  resetButton.addEventListener('click',()=>{if(!initialCanvas)return;originalCanvas=copyCanvas(initialCanvas);contrast.value='100';$('#ocrContrastValue').textContent='۱۰۰٪';applyContrast(100);setStatus('تصویر اصلی بازنشانی شد.');});
  contrast.addEventListener('input',()=>{const v=Number(contrast.value);$('#ocrContrastValue').textContent=v.toLocaleString('fa-IR')+'٪';applyContrast(v);});
- recognizeButton.addEventListener('click',async()=>{if(!workingCanvas)return;recognizeButton.disabled=true;try{setStatus('در حال آماده‌سازی موتور فارسی…');const active=await getWorker();setStatus('در حال خواندن متن چاپی فارسی…');const result=await active.recognize(workingCanvas);let text=String(result?.data?.text||'').trim();text=text.replace(/[^؀-ۿݐ-ݿࢠ-ࣿ‌‏‪-‮0-9۰-۹٠-٩xX\s.,،؛:!?؟()\[\]{}+\-−=×÷/%^√π٪]/g,'').replace(/[ \t]+/g,' ').trim();$('#ocrRecognized').value=text;if(text)setStatus(`خواندن متن چاپی فارسی تمام شد. اطمینان تقریبی موتور: ${Number.isFinite(result.data.confidence)?Math.round(result.data.confidence)+'٪':'نامشخص'}. متن را بازبینی کن.`);else setStatus('متن فارسی قابل تشخیصی پیدا نشد؛ تصویر واضح‌تر یا برش دقیق‌تر را امتحان کن.');}catch(error){setStatus('OCR اجرا نشد: '+String(error?.message||error)+'؛ اتصال اینترنت و اجازهٔ بارگیری مدل فارسی را بررسی کن.');}finally{recognizeButton.disabled=!workingCanvas;}});
+ recognizeButton.addEventListener('click',async()=>{
+   if(!workingCanvas&&!pdfDocument)return;recognizeButton.disabled=true;let output=[];
+   try{
+     setStatus('در حال آماده‌سازی موتور فارسی…');const active=await getWorker();
+     const first=pdfDocument?1:0,last=pdfDocument?pdfDocument.numPages:1;
+     for(let pageNo=first;pageNo<=last;pageNo++){
+       let pageCanvas=workingCanvas;
+       if(pdfDocument){
+         setStatus(`در حال خواندن متن PDF · صفحه ${pageNo} از ${last}…`);
+         const page=await pdfDocument.getPage(pageNo),nativeText=await extractPdfText(page);
+         if(nativeText.length>40){output.push(`【صفحه ${pageNo}】\n${nativeText}`);continue;}
+         const viewport=page.getViewport({scale:Math.min(2.2,2200/page.getViewport({scale:1}).width)}),c=makeCanvas(Math.ceil(viewport.width),Math.ceil(viewport.height));
+         await page.render({canvasContext:c.getContext('2d',{willReadFrequently:true}),viewport}).promise;pageCanvas=c;
+       }else setStatus('در حال تشخیص متن فارسی…');
+       const result=await active.recognize(pageCanvas),pageText=formatRecognizedLines(result?.data);
+       if(pageText)output.push(pdfDocument?`【صفحه ${pageNo}】\n${pageText}`:pageText);
+     }
+     const finalText=output.join('\n\n━━━━━━━━━━━━━━━━━━━━\n\n');$('#ocrRecognized').value=finalText;
+     if(finalText)setStatus(pdfDocument?`خواندن ${last} صفحه تمام شد. فاصلهٔ خطوط و جدایی پاراگراف‌ها تا حد امکان از مختصات متن حفظ شده‌اند؛ خروجی را بازبینی کن.`:'خواندن متن فارسی تمام شد. شکست خطوط و فاصلهٔ پاراگراف‌ها از مختصات خطوط بازسازی شده‌اند؛ خروجی را بازبینی کن.');
+     else setStatus('متن قابل تشخیصی پیدا نشد؛ تصویر واضح‌تر یا برش دقیق‌تر را امتحان کن.');
+   }catch(error){setStatus('OCR اجرا نشد: '+String(error?.message||error)+'؛ اتصال اینترنت و اجازهٔ بارگیری مدل فارسی را بررسی کن.');}
+   finally{recognizeButton.disabled=!workingCanvas&&!pdfDocument;}
+ });
  $('#ocrSendToMath').addEventListener('click',()=>{const value=$('#ocrRecognized').value.trim();if(!value){setStatus('ابتدا متن را تشخیص بده یا در کادر ویرایش وارد کن.');return;}$('#ocrMathInput').value=value;$('#ocrMathInput').dispatchEvent(new Event('input',{bubbles:true}));setStatus('متن به کادر حل سؤال منتقل شد؛ عبارت ریاضی را بازبینی و در صورت نیاز اصلاح کن.');});
- clearButton.addEventListener('click',()=>{fileInput.value='';initialCanvas=originalCanvas=workingCanvas=null;selection=dragStart=null;canvas.width=1;canvas.height=1;previewWrap.hidden=true;setImageControls(false);$('#ocrRecognized').value='';$('#ocrMathInput').value='';$('#ocrSolution').textContent='پس از واردکردن عبارت ریاضی، پاسخ و مراحل حل اینجا نمایش داده می‌شوند.';renderMathPreview('');setStatus('تصویر و متن پاک شدند.');});
+ clearButton.addEventListener('click',()=>{fileInput.value='';activeFile=null;pdfDocument=null;pdfPage=1;initialCanvas=originalCanvas=workingCanvas=null;selection=dragStart=null;canvas.width=1;canvas.height=1;previewWrap.hidden=true;pageControls.hidden=true;setImageControls(false);$('#ocrRecognized').value='';$('#ocrMathInput').value='';$('#ocrSolution').textContent='پس از واردکردن عبارت ریاضی، پاسخ و مراحل حل اینجا نمایش داده می‌شوند.';renderMathPreview('');setStatus('تصویر، فایل و متن پاک شدند.');});
  function renderMathPreview(raw){const box=$('#ocrMathPreview');box.replaceChildren();const value=String(raw||'');if(!value){box.textContent='پیش‌نمایش متغیر x با قلم ریاضی';return;}let plain='';const flush=()=>{if(plain){box.append(document.createTextNode(plain));plain='';}};const separators=' \t\n([{=+-*/×÷,;:)]}';for(let i=0;i<value.length;i++){const ch=value[i],isVariable=(ch==='x'||ch==='X')&&(i===0||separators.includes(value[i-1]))&&(i===value.length-1||separators.includes(value[i+1]));if(isVariable){flush();const span=document.createElement('span');span.className='math-variable';span.textContent=ch;box.append(span);}else plain+=ch;}flush();}
  $('#ocrMathInput').addEventListener('input',event=>renderMathPreview(event.target.value));
  function solveEditedMath(raw){const text=normalizeFaText(raw).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[×·]/g,'*').replace(/÷/g,'/').replace(/[−–]/g,'-').replace(/²/g,'^2').replace(/³/g,'^3').trim();if(!text)throw Error('عبارت خالی است.');if(!text.includes('=')){const value=calculateExpression(text);return `نتیجه: ${value}\n\nعبارت در موتور محاسباتی مرورگر ارزیابی شد.`;}const parts=text.split('=');if(parts.length!==2||!/[xX]/.test(text))throw Error('برای حل معادله، یک علامت مساوی و متغیر x وارد کن.');const f=x=>calculateExpression(parts[0].replace(/[xX]/g,`(${x})`))-calculateExpression(parts[1].replace(/[xX]/g,`(${x})`));const f0=f(0),f1=f(1),fm=f(-1),f2=f(2),A=(f1+fm)/2-f0,B=(f1-fm)/2,C=f0;if(Math.abs((4*A+2*B+C)-f2)>1e-7*Math.max(1,Math.abs(f2)))throw Error('این نسخه معادله‌های خطی و درجهٔ دوم عددی را حل می‌کند؛ این عبارت در این الگو قرار نمی‌گیرد.');if(Math.abs(A)<1e-10){if(Math.abs(B)<1e-10)throw Error(Math.abs(C)<1e-10?'دو طرف معادله همواره برابرند.':'این معادله جواب ندارد.');const x=-C/B;return `جواب: x = ${x}\n\nمراحل:\n۱. دو طرف را به یک طرف منتقل می‌کنیم.\n۲. ضریب x برابر ${B} و جملهٔ ثابت برابر ${C} است.\n۳. x = −(${C}) ÷ (${B}) = ${x}.`;}const D=B*B-4*A*C;if(D<0)return `معادله در اعداد حقیقی جواب ندارد.\nممیّز: ${D}`;const x1=(-B+Math.sqrt(D))/(2*A),x2=(-B-Math.sqrt(D))/(2*A);return `جواب‌ها: x₁ = ${x1} ، x₂ = ${x2}\n\nمراحل:\n۱. ضرایب: a=${A}، b=${B}، c=${C}.\n۲. ممیّز: Δ=b²−۴ac=${D}.\n۳. از فرمول درجهٔ دوم استفاده می‌کنیم.`;}
  $('#ocrSolveEdited').addEventListener('click',()=>{const expression=$('#ocrMathInput').value.trim();try{$('#ocrSolution').textContent=solveEditedMath(expression);}catch(error){$('#ocrSolution').textContent='حل نشد: '+error.message;}});
 })();
-
 
 let deferredInstallPrompt=null;const installButton=$('#installAppBtn');
 window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();deferredInstallPrompt=event;installButton.hidden=false});
