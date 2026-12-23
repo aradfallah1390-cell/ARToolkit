@@ -694,7 +694,7 @@ function geoRenderSolvedDiagram(shape,v,known,target){
        const result=await active.recognize(pageCanvas),pageText=formatRecognizedLines(result?.data);
        if(pageText)output.push(pdfDocument?`【صفحه ${pageNo}】\n${pageText}`:pageText);
      }
-     const finalText=output.join('\n\n━━━━━━━━━━━━━━━━━━━━\n\n');$('#ocrRecognized').value=finalText;
+     const finalText=output.join('\n\n━━━━━━━━━━━━━━━━━━━━\n\n');$('#ocrRecognized').value=finalText;$('#ocrRecognized').dispatchEvent(new Event('input',{bubbles:true}));
      if(finalText)setStatus(pdfDocument?`خواندن ${last} صفحه تمام شد. فاصلهٔ خطوط و جدایی پاراگراف‌ها تا حد امکان از مختصات متن حفظ شده‌اند؛ خروجی را بازبینی کن.`:'خواندن متن فارسی تمام شد. شکست خطوط و فاصلهٔ پاراگراف‌ها از مختصات خطوط بازسازی شده‌اند؛ خروجی را بازبینی کن.');
      else setStatus('متن قابل تشخیصی پیدا نشد؛ تصویر واضح‌تر یا برش دقیق‌تر را امتحان کن.');
    }catch(error){setStatus('OCR اجرا نشد: '+String(error?.message||error)+'؛ اتصال اینترنت و اجازهٔ بارگیری مدل فارسی را بررسی کن.');}
