@@ -1,11 +1,11 @@
 {
   "product": "ARcalculator",
-  "version": "17.0.0",
-  "display_name": "ARcalculator V17 Web",
+  "version": "18.0.0",
+  "display_name": "ARcalculator V18 Web",
   "web": "PWA",
   "web_ui": "JavaScript application modules with HTML/CSS shell",
   "features": [
-    "math education",
+    "Persian interactive math education",
     "scientific calculator",
     "exact and symbolic math",
     "grade 8 exam builder",
@@ -13,20 +13,19 @@
     "annotated 2D geometry",
     "analytic geometry",
     "solid geometry",
-    "hypercube projection",
+    "hypercube projection from dimension 0 to 7",
+    "zero-dimensional point visualization",
+    "all hypercube edges generated and drawn as straight projected segments",
+    "depth-aware edge shading with no artificial edge displacement",
     "magic squares",
     "teacher materials and PDF sources",
     "statistics",
     "number theory",
     "unit conversions",
-    "subtle optional interface sound effects",
-    "all hypercube edges rendered at every animation frame (dimensions 1–7)",
-    "Persian-only browser OCR for printed text with browser image crop, rotation and contrast controls",
-    "homepage Math Fun Facts replacing homepage statistics strip",
-    "V14-style hypercube projection with complete edge enumeration and endpoint-preserving overlap separation (dimensions 1–7)"
+    "Persian-only browser OCR for printed Persian text"
   ],
-  "ocr_note": "Browser OCR uses Tesseract.js 7.0.0 with only the Persian fas model and recognizes printed Persian text. Image crop, rotation and contrast run locally in the browser. Persian handwriting recognition and automatic mathematical formula recognition are not implemented; formula input remains editable and is sent to the in-browser solver after review. The first use downloads the engine and Persian model automatically from a CDN; internet is required.",
-  "sound_note": "No Soundboard, music studio, ambience, metronome or file player. Only optional low-volume UI feedback effects.",
-  "hypercube_note": "V14-style oblique projection and depth colors, with slight deterministic axis perturbation to reduce projection collisions. Dimensions 1–7. Every real edge is enumerated and rendered in every animation frame. Only genuinely overlapping projected segments receive endpoint-preserving curves; no vertex markers cover edges.",
-  "homepage_note": "The previous statistics strip is replaced in-place by rotating Math Fun Facts; magic-square and hypercube tools remain available in their own sections."
+  "ocr_note": "Browser OCR uses Tesseract.js with the Persian fas model for printed Persian text. Handwriting recognition and automatic mathematical formula extraction are not implemented. Recognized text is editable and can be sent to the in-browser solver after review. First use downloads the engine and Persian model automatically from a CDN; internet is required.",
+  "hypercube_note": "Dimension 0 is rendered as one point with zero edges. Dimensions 1–7 generate exactly 2^n vertices and n*2^(n-1) edges. The projection uses symmetric axis directions, multi-plane rotation, mild perspective, straight edge segments, and depth shading. No edge is curved or shifted to separate overlaps.",
+  "homepage_note": "The rotating Math Fun Facts panel occupies the former homepage statistics area. The magic-square and hypercube tools remain available in their own sections.",
+  "source_note": "The GitHub repository is public; source files are available at https://github.com/aradfallah1390-cell/ARToolkit."
 }
