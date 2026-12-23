@@ -209,7 +209,7 @@ function extractLargestShape(source){
   const radialVariation=mean?Math.sqrt(variance)/mean:1;
   const points=simplifyClosed(hull,Math.max(2,Math.max(bw,bh)*0.035));
   let kind='چندضلعی',circle=false,ellipse=false;
-  if(circularity>0.68&&radialVariation<0.18){if(Math.abs(bw/bh-1)<0.16){kind='دایره';circle=true;}else{kind='بیضی';ellipse=true;}}
+  if(circularity>0.83&&radialVariation<0.18){if(Math.abs(bw/bh-1)<0.16){kind='دایره';circle=true;}else{kind='بیضی';ellipse=true;}}
   else if(points.length===3)kind='مثلث';
   else if(points.length===4){
    const angles=[];
