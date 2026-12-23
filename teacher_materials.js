@@ -115,8 +115,8 @@
           '15':{answer:'کمترین عدد ۴۲ و بیشترین عدد کوچک‌تر از ۱۰۰۰ برابر ۸۸۲ است.',steps:['چون عدد بر ۲،۳ و ۷ بخش‌پذیر است و دقیقاً سه عامل اول متمایز دارد، تجزیهٔ آن فقط به صورت ۲ᵃ×۳ᵇ×۷ᶜ است؛ a,b,c≥۱.','برای کمینه، هر سه توان را ۱ می‌گیریم: ۲×۳×۷=۴۲.','برای بیشینهٔ کمتر از ۱۰۰۰، ۲×۳²×۷²=۸۸۲ است.','با افزایش هر یک از توان‌های این حاصل‌ضرب، مقدار از ۱۰۰۰ عبور می‌کند؛ پس بیشینه ۸۸۲ است.']}
         };
         if(q==='all'){
-          const steps=Object.keys(answers).map(key=>'سؤال '+key+' — '+answers[key].answer);
-          return result('پاسخ‌نامهٔ ۱۵ سؤال فصل دوم آماده شد.',steps,{count:15});
+          const steps=Object.keys(answers).flatMap(key=>['سؤال '+key+' — '+answers[key].answer,...answers[key].steps.map((step,index)=>'  '+(index+1)+') '+step)]);
+          return result('پاسخ‌نامهٔ مرحله‌ای هر ۱۵ سؤال فصل دوم آماده شد.',steps,{count:15});
         }
         if(!answers[q])throw Error('شمارهٔ سؤال باید بین ۱ تا ۱۵ یا «همه» باشد.');
         return result(answers[q].answer,answers[q].steps,{question:Number(q)});
