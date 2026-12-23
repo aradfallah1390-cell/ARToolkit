@@ -245,6 +245,8 @@ function createShapeSvg(shape){
  }
  return '<svg xmlns="http://www.w3.org/2000/svg" width="720" height="500" viewBox="0 0 360 250" role="img" aria-label="بازسازی تقریبی '+shape.kind+'"><rect width="360" height="250" rx="18" fill="#0d192a"/>'+drawing+'</svg>';
 }
+$('#ocrClear')?.addEventListener('click',()=>{setTimeout(()=>{currentShape=null;shapePanel.hidden=true;currentSuggestions=[];if(correctionInfo)correctionInfo.hidden=true;if(correctionList)correctionList.replaceChildren();if(applyAllButton)applyAllButton.disabled=true;},0);});
+$('#ocrFile')?.addEventListener('change',()=>{currentShape=null;shapePanel.hidden=true;});
 shapeButton.addEventListener('click',()=>{
  if(imageCanvas.width<2||imageCanvas.height<2){if(status)status.textContent='ابتدا یک تصویر انتخاب کن.';return;}
  shapeButton.disabled=true;
