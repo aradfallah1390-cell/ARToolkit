@@ -244,7 +244,8 @@ body{background:radial-gradient(circle at 82% -10%,#15334a 0,transparent 34%),va
   <p class="page-subtitle">عکس یا فایل PDF چندصفحه‌ای فارسی را در مرورگر بخوان. ترتیب صفحه‌ها، شکست خطوط و فاصلهٔ پاراگراف‌ها تا حد امکان حفظ می‌شود؛ خروجی قابل ویرایش است.</p>
   <div class="two-col">
     <div class="panel stack">
-      <label class="field">انتخاب عکس یا فایل PDF فارسی<input type="file" id="ocrFile" accept="image/png,image/jpeg,image/webp,image/bmp,application/pdf,.pdf"></label>\n      <div id="ocrPdfControls" class="input-row" hidden><button class="btn" id="ocrPdfPrev" type="button" disabled>صفحهٔ قبل</button><span class="muted" id="ocrPdfPageLabel"></span><button class="btn" id="ocrPdfNext" type="button" disabled>صفحهٔ بعد</button></div>
+      <label class="field">انتخاب عکس یا فایل PDF فارسی<input type="file" id="ocrFile" accept="image/png,image/jpeg,image/webp,image/bmp,application/pdf,.pdf"></label>
+      <div id="ocrPdfControls" class="input-row" hidden><button class="btn" id="ocrPdfPrev" type="button" disabled>صفحهٔ قبل</button><span class="muted" id="ocrPdfPageLabel"></span><button class="btn" id="ocrPdfNext" type="button" disabled>صفحهٔ بعد</button></div>
       <div class="ocr-image-wrap" id="ocrImageWrap" hidden><canvas id="ocrPreviewCanvas" aria-label="پیش‌نمایش قابل ویرایش تصویر"></canvas><div class="muted">برای برش، روی تصویر بکش و سپس «اعمال برش» را بزن.</div></div>
       <div class="input-row"><button class="btn" id="ocrCrop" type="button" disabled>اعمال برش</button><button class="btn" id="ocrRotate" type="button" disabled>چرخش ۹۰ درجه</button><button class="btn" id="ocrResetImage" type="button" disabled>بازنشانی تصویر</button></div>
       <label class="field">اصلاح کنتراست تصویر <output id="ocrContrastValue">۱۰۰٪</output><input id="ocrContrast" type="range" min="50" max="200" value="100" step="5" disabled></label>
