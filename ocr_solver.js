@@ -7,7 +7,7 @@ if(!question||!method||!fields||!classifyButton||!solveButton)return;
 const api=window.AR_TEACHER_SOLVER;
 if(!api||!window.AR_TEACHER_MATERIALS){classification.textContent='موتور حل‌گر بارگیری نشده است؛ صفحه را تازه‌سازی کن.';return;}
 const specs=api.specs,names=api.names;
-const labels={square_sum:'مربع مجموع',square_difference:'مربع تفاضل',difference_squares:'تفاضل دو مربع'};
+const labels={square_sum:'مربع مجموع',square_difference:'مربع تفاضل',difference_squares:'تفاضل دو مربع',all:'همهٔ ۱۵ سؤال'};
 const numberFields=new Set(['first','last','step','ratio','terms','start','end','a_num','a_den','b_num','b_den','n','limit','a','b','angle','c','vertex_angle','angle_a','x','y','coef1','x1','y1','z1','coef2','x2','y2','z2','coefficient','d','e','f']);
 const rules=[
  {id:'sieve',re:/غربال|اعداد اول کوچک‌تر|اعداد اول کمتر/,why:'عبارت «غربال» یا جست‌وجوی اعداد اول'},
@@ -41,6 +41,7 @@ const rules=[
 const normalizeDigits=s=>String(s||'').replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[−–]/g,'-').replace(/[٫،]/g,'.');
 function classify(text){
  const value=String(text||'').replace(/\s+/g,' ');
+ if(/تمرینات تکمیلی/.test(value)&&/(عددهای اول|اعداد اول|شمارنده|غربال)/.test(value))return {id:'chapter2_prime_reasoning',why:'تشخیص مجموعهٔ تمرین‌های استدلالی فصل دوم'};
  for(const rule of rules)if(rule.re.test(value))return rule;
  return null;
 }
@@ -75,7 +76,8 @@ function setField(id,value){
 function fillSuggestedValues(id,text){
  const nums=extractNumbers(text),fractions=extractFractions(text);
  const first=()=>nums[0],n=(i)=>nums[i];
- if(id==='prime_report'||id==='divisor_report'||id==='sieve'||id==='polygon')setField(id==='sieve'?'limit':id==='polygon'?'n':'n',first());
+ if(id==='chapter2_prime_reasoning')setField('question','all');
+ else if(id==='prime_report'||id==='divisor_report'||id==='sieve'||id==='polygon')setField(id==='sieve'?'limit':id==='polygon'?'n':'n',first());
  else if(id==='gcd_lcm'){setField('a',n(0));setField('b',n(1));}
  else if(id==='triangle_missing'){setField('a',n(0));setField('b',n(1));}
  else if(id==='quadrilateral'){setField('a',n(0));setField('b',n(1));setField('c',n(2));}
