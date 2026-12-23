@@ -180,7 +180,7 @@ function extractLargestShape(source){
  const threshold=Math.max(80,Math.min(210,otsuThreshold(hist,total))),background=border/(borderCount||1);
  const darkBackground=background<127;
  const binary=new Uint8Array(total);
- for(let i=0;i<total;i++){const p=i*4,g=data[p]*0.299+data[p+1]*0.587+data[p+2]*0.114;binary[i]=darkBackground?g>threshold+8:g<threshold-4?1:0;}
+ for(let i=0;i<total;i++){const p=i*4,g=data[p]*0.299+data[p+1]*0.587+data[p+2]*0.114;binary[i]=darkBackground?g>threshold-20:g<threshold+20?1:0;}
  const seen=new Uint8Array(total),queue=new Int32Array(total),candidates=[];
  const offsets=[-w-1,-w,-w+1,-1,1,w-1,w,w+1];
  for(let start=0;start<total;start++){
@@ -208,8 +208,8 @@ function extractLargestShape(source){
   const variance=radii.reduce((sum,r)=>sum+(r-mean)*(r-mean),0)/radii.length;
   const radialVariation=mean?Math.sqrt(variance)/mean:1;
   const points=simplifyClosed(hull,Math.max(2,Math.max(bw,bh)*0.035));
-  let kind='چندضلعی',circle=false;
-  if(circularity>0.72&&radialVariation<0.12){kind='دایره';circle=true;}
+  let kind='چندضلعی',circle=false,ellipse=false;
+  if(circularity>0.68&&radialVariation<0.18){if(Math.abs(bw/bh-1)<0.16){kind='دایره';circle=true;}else{kind='بیضی';ellipse=true;}}
   else if(points.length===3)kind='مثلث';
   else if(points.length===4){
    const angles=[];
@@ -220,7 +220,7 @@ function extractLargestShape(source){
    kind=rightAngles?(uniform?'مربع':'مستطیل'):(uniform?'لوزی':'چهارضلعی');
   }else if(points.length===5)kind='پنج‌ضلعی';
   else if(points.length===6)kind='شش‌ضلعی';
-  candidates.push({kind,circle,points,cx,cy,radius:mean,bounds:{minX,minY,maxX,maxY},score:boxArea*circularity,count,scale,w,h});
+  candidates.push({kind,circle,ellipse,points,cx,cy,radius:mean,bounds:{minX,minY,maxX,maxY},score:boxArea*circularity,count,scale,w,h});
  }
  candidates.sort((a,b)=>b.score-a.score);
  return candidates[0]||null;
@@ -228,10 +228,10 @@ function extractLargestShape(source){
 function createShapeSvg(shape){
  const width=360,height=250,pad=34;
  let drawing='';
- if(shape.circle){
+ if(shape.circle||shape.ellipse){
   const sx=(width-pad*2)/Math.max(1,shape.bounds.maxX-shape.bounds.minX),sy=(height-pad*2)/Math.max(1,shape.bounds.maxY-shape.bounds.minY),scale=Math.min(sx,sy);
   const cx=width/2,cy=height/2,r=Math.min(88,shape.radius*scale);
-  drawing='<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="#65c8df22" stroke="#f6cb70" stroke-width="4"/>';
+  drawing=shape.circle?'<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="#65c8df22" stroke="#f6cb70" stroke-width="4"/>':'<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+Math.min(126,(shape.bounds.maxX-shape.bounds.minX)*scale/2)+'" ry="'+Math.min(100,(shape.bounds.maxY-shape.bounds.minY)*scale/2)+'" fill="#65c8df22" stroke="#f6cb70" stroke-width="4"/>';
  }else{
   const xs=shape.points.map(p=>p.x),ys=shape.points.map(p=>p.y),minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
   const sx=(width-pad*2)/Math.max(1,maxX-minX),sy=(height-pad*2)/Math.max(1,maxY-minY),scale=Math.min(sx,sy);
@@ -254,7 +254,7 @@ shapeButton.addEventListener('click',()=>{
    const shape=extractLargestShape(imageCanvas);
    if(!shape){currentShape=null;shapePanel.hidden=true;if(status)status.textContent='شکل بسته و واضحی پیدا نشد. فقط خود شکل را برش بده، کنتراست را بیشتر کن و دوباره امتحان کن.';return;}
    currentShape=shape;shapePreview.innerHTML=createShapeSvg(shape);
-   shapeInfo.textContent='شکل تشخیص‌داده‌شده: '+shape.kind+' · '+(shape.circle?'مرز دایره‌ای تقریبی':shape.points.length+' رأس تقریبی')+' . بازسازی شماتیک است؛ اندازهٔ واقعی از روی عکس محاسبه نمی‌شود.';
+   shapeInfo.textContent='شکل تشخیص‌داده‌شده: '+shape.kind+' · '+(shape.circle?'مرز دایره‌ای تقریبی':shape.ellipse?'مرز بیضوی تقریبی':shape.points.length+' رأس تقریبی')+' . بازسازی شماتیک است؛ اندازهٔ واقعی از روی عکس محاسبه نمی‌شود.';
    shapePanel.hidden=false;
    if(status)status.textContent='شکل پیدا و بازسازی شد. اگر چند شکل در تصویر باشد، بزرگ‌ترین شکل واضح انتخاب می‌شود.';
   }catch(error){if(status)status.textContent='تشخیص شکل کامل نشد: '+(error&&error.message?error.message:'خطای ناشناخته');}
