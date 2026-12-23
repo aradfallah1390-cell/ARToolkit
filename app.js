@@ -306,7 +306,7 @@ $('#magicSavePng').onclick=saveMagicPng;$('#magicZoom').addEventListener('input'
  const slider=$('#hcDimension'),output=$('#hcDimensionValue');
  let dimension=4,angle=0,running=true,last=0,raf=0,visible=!document.hidden,dpr=1;
  const choose=(n,k)=>{if(k<0||k>n)return 0;k=Math.min(k,n-k);let value=1;for(let i=1;i<=k;i++)value=value*(n-k+i)/i;return Math.round(value)};
- const expectedEdges=n=>n*(2**(n-1));
+ const expectedEdges=n=>n===0?0:n*(2**(n-1));
  function updateCounts(){
   const vertices=2**dimension,edges=expectedEdges(dimension);
   const faces=dimension>=2?choose(dimension,2)*2**(dimension-2):0;
@@ -316,7 +316,9 @@ $('#magicSavePng').onclick=saveMagicPng;$('#magicZoom').addEventListener('input'
   $('#hcEdges').textContent=edges.toLocaleString('fa-IR');
   $('#hcFaces').textContent=faces.toLocaleString('fa-IR');
   $('#hcCells').textContent=cells.toLocaleString('fa-IR');
-  $('#hcNote').textContent=`نمایش قدیمی فرافکنی بازگردانده شد. در هر فریم تمام ${edges.toLocaleString('fa-IR')} یال واقعی رسم می‌شوند؛ رأس‌ها نقطهٔ پوشاننده ندارند و یال‌های هم‌پوشان بدون جداشدن از رأس‌های اصلی از هم باز می‌شوند.`;
+  $('#hcNote').textContent=dimension===0
+   ?'بُعد صفر فقط یک نقطه دارد؛ نه یال، نه وجه و نه حجم. با افزایش بُعد، رأس‌ها و یال‌های ساختار ساخته می‌شوند.'
+   :'فرافکنی زندهٔ بُعد '+dimension+': تمام '+edges.toLocaleString('fa-IR')+' یالِ واقعی ساخته و رسم می‌شوند. خطوط مستقیم‌اند؛ هم‌پوشانی احتمالی فقط نتیجهٔ فرافکنی چندبُعدی است.';
  }
  function resizeHypercubeCanvas(){
   const width=Math.max(1,canvas.clientWidth),height=Math.max(1,canvas.clientHeight);
@@ -326,27 +328,44 @@ $('#magicSavePng').onclick=saveMagicPng;$('#magicZoom').addEventListener('input'
   ctx.setTransform(dpr,0,0,dpr,0,0);
   render();
  }
- // Original V14 projection basis: a stable, symmetric projection of the N-dimensional cube.
+ // Symmetric 3D directions: canonical axes for 1–3D, tetrahedral projection for 4D,
+ // and evenly distributed directions for higher-dimensional projections.
  function projectAxis(n,index){
   if(n===1)return [1,0,0];
   if(n===2)return index===0?[1,0,0]:[0,1,0];
-  const theta=2*Math.PI*index/n+.22*Math.sin(1.71*index+.37)+.07*Math.sin(2.31*index+.9);
-  const axial=(1/Math.sqrt(n))*(1+.07*Math.sin(1.83*index+.2));
-  const radial=Math.sqrt(Math.max(.05,1-axial*axial));
-  return [axial,radial*Math.cos(theta),radial*Math.sin(theta)];
+  if(n===3)return [[1,0,0],[0,1,0],[0,0,1]][index];
+  if(n===4){
+   const tetra=[[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]][index];
+   const q=1/Math.sqrt(3);
+   return [tetra[0]*q,tetra[1]*q,tetra[2]*q];
+  }
+  const y=1-2*(index+.5)/n;
+  const radius=Math.sqrt(Math.max(0,1-y*y));
+  const phi=index*Math.PI*(3-Math.sqrt(5));
+  return [radius*Math.cos(phi),y,radius*Math.sin(phi)];
  }
  function projectVertices(){
+  if(dimension===0)return [{x:0,y:0,z:0}];
   const axes=Array.from({length:dimension},(_,index)=>projectAxis(dimension,index));
   const vertices=new Array(1<<dimension);
-  const planeAngle=angle*.72,planeCos=Math.cos(planeAngle),planeSin=Math.sin(planeAngle);
-  const cameraAngle=angle*.28,cameraCos=Math.cos(cameraAngle),cameraSin=Math.sin(cameraAngle);
+  const angleA=angle*.72,angleB=angle*.49;
+  const cosA=Math.cos(angleA),sinA=Math.sin(angleA);
+  const cosB=Math.cos(angleB),sinB=Math.sin(angleB);
+  const yaw=angle*.28,pitch=angle*.16;
+  const cosYaw=Math.cos(yaw),sinYaw=Math.sin(yaw);
+  const cosPitch=Math.cos(pitch),sinPitch=Math.sin(pitch);
   for(let mask=0;mask<vertices.length;mask++){
    const coordinates=new Float64Array(dimension);
    for(let axis=0;axis<dimension;axis++)coordinates[axis]=(mask&(1<<axis))?1:-1;
-   if(dimension>1){
-    const first=coordinates[0],lastCoordinate=coordinates[dimension-1];
-    coordinates[0]=first*planeCos-lastCoordinate*planeSin;
-    coordinates[dimension-1]=first*planeSin+lastCoordinate*planeCos;
+   if(dimension>=2){
+    const first=coordinates[0],last=coordinates[dimension-1];
+    coordinates[0]=first*cosA-last*sinA;
+    coordinates[dimension-1]=first*sinA+last*cosA;
+   }
+   if(dimension>=4){
+    const first=coordinates[1],last=coordinates[dimension-2];
+    coordinates[1]=first*cosB-last*sinB;
+    coordinates[dimension-2]=first*sinB+last*cosB;
    }
    let x=0,y=0,z=0;
    for(let axis=0;axis<dimension;axis++){
@@ -354,9 +373,11 @@ $('#magicSavePng').onclick=saveMagicPng;$('#magicZoom').addEventListener('input'
     y+=coordinates[axis]*axes[axis][1];
     z+=coordinates[axis]*axes[axis][2];
    }
-   const rotatedX=x*cameraCos-z*cameraSin;
-   const rotatedZ=x*cameraSin+z*cameraCos;
-   vertices[mask]={x:rotatedX,y:y*.94-rotatedZ*.34,z:y*.34+rotatedZ*.94};
+   const rotatedX=x*cosYaw-z*sinYaw;
+   const rotatedZ=x*sinYaw+z*cosYaw;
+   const rotatedY=y*cosPitch-rotatedZ*sinPitch;
+   const finalZ=y*sinPitch+rotatedZ*cosPitch;
+   vertices[mask]={x:rotatedX,y:rotatedY,z:finalZ};
   }
   return vertices;
  }
@@ -372,95 +393,71 @@ $('#magicSavePng').onclick=saveMagicPng;$('#magicZoom').addEventListener('input'
   }
   return edges;
  }
- // Only segments that are actually collinear and overlap are placed in separate visibility lanes.
- // The quadratic path keeps both endpoints on their original vertices.
- function separateOverlaps(edges){
-  const bins=new Map();
-  for(const edge of edges){
-   const dx=edge.b.x-edge.a.x,dy=edge.b.y-edge.a.y,length=Math.hypot(dx,dy)||1;
-   let ux=dx/length,uy=dy/length;
-   if(ux<0||(Math.abs(ux)<1e-8&&uy<0)){ux=-ux;uy=-uy;}
-   const nx=-uy,ny=ux;
-   const theta=Math.atan2(uy,ux);
-   const offset=nx*edge.a.x+ny*edge.a.y;
-   const start=Math.min(ux*edge.a.x+uy*edge.a.y,ux*edge.b.x+uy*edge.b.y);
-   const finish=Math.max(ux*edge.a.x+uy*edge.a.y,ux*edge.b.x+uy*edge.b.y);
-   const key=`${Math.round(theta/.0035)}:${Math.round(offset/.65)}`;
-   if(!bins.has(key))bins.set(key,[]);
-   bins.get(key).push({...edge,nx,ny,start,finish});
-  }
-  const drawEdges=[];
-  for(const bin of bins.values()){
-   bin.sort((a,b)=>a.start-b.start||a.depth-b.depth||a.axis-b.axis);
-   let cluster=[],clusterEnd=-Infinity;
-   const flush=()=>{
-    if(!cluster.length)return;
-    cluster.sort((a,b)=>a.depth-b.depth||a.axis-b.axis||a.mask-b.mask);
-    cluster.forEach((edge,index)=>{
-     const lane=cluster.length>1?(index-(cluster.length-1)/2)*1.75:0;
-     drawEdges.push({...edge,lane});
-    });
-    cluster=[];clusterEnd=-Infinity;
-   };
-   for(const edge of bin){
-    if(cluster.length&&edge.start>clusterEnd+1.5)flush();
-    cluster.push(edge);clusterEnd=Math.max(clusterEnd,edge.finish);
-   }
-   flush();
-  }
-  return drawEdges.sort((a,b)=>a.depth-b.depth||a.axis-b.axis||a.mask-b.mask);
- }
- function traceEdge(edge){
-  const {a,b,lane,nx,ny}=edge;
-  ctx.beginPath();ctx.moveTo(a.x,a.y);
-  if(lane){
-   const mx=(a.x+b.x)/2+nx*lane*2;
-   const my=(a.y+b.y)/2+ny*lane*2;
-   ctx.quadraticCurveTo(mx,my,b.x,b.y);
-  }else ctx.lineTo(b.x,b.y);
- }
  function render(){
   const width=canvas.clientWidth,height=canvas.clientHeight;
   if(!width||!height)return;
   ctx.clearRect(0,0,width,height);
   const projected=projectVertices();
-  const iso=projected.map(point=>({
-   x:(point.x-point.y)*.70710678,
-   y:(point.x+point.y)*.40824829-point.z*.81649658,
-   z:point.z
-  }));
+  if(dimension===0){
+   const cx=width/2,cy=height/2-5;
+   const glow=ctx.createRadialGradient(cx,cy,1,cx,cy,28);
+   glow.addColorStop(0,'rgba(255,211,111,.42)');
+   glow.addColorStop(1,'rgba(255,211,111,0)');
+   ctx.fillStyle=glow;ctx.beginPath();ctx.arc(cx,cy,28,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#ffd36f';ctx.beginPath();ctx.arc(cx,cy,6,0,Math.PI*2);ctx.fill();
+   ctx.strokeStyle='#fff1c7';ctx.lineWidth=1.5;ctx.stroke();
+   ctx.fillStyle='#e7eff8';ctx.font='13px Tahoma';ctx.textAlign='center';
+   ctx.fillText('نقطهٔ صفر‌بُعدی',cx,cy+42);
+   ctx.fillText('فضای صفر‌بُعدی · ۱ نقطه · ۰ یال',cx,height-12);
+   window.__arHypercubeFrameStats={dimension:0,vertices:1,expectedEdges:0,renderedEdges:0,angle};
+   return;
+  }
+  const iso=projected.map(point=>{
+   const depth=6-point.z*.24;
+   const perspective=6/depth;
+   return {
+    x:((point.x-point.y)*.70710678)*perspective,
+    y:((point.x+point.y)*.40824829-point.z*.81649658)*perspective,
+    z:point.z
+   };
+  });
   let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;
   for(const point of iso){minX=Math.min(minX,point.x);maxX=Math.max(maxX,point.x);minY=Math.min(minY,point.y);maxY=Math.max(maxY,point.y);}
   const spanX=Math.max(1e-8,maxX-minX),spanY=Math.max(1e-8,maxY-minY);
-  const scale=Math.min(width*.82/spanX,height*.78/spanY);
+  const scale=Math.min(width*.82/spanX,height*.76/spanY);
   const centerX=(minX+maxX)/2,centerY=(minY+maxY)/2;
   const points=iso.map(point=>({x:width/2+(point.x-centerX)*scale,y:height/2+(point.y-centerY)*scale,z:point.z}));
   const edges=makeEdges(points);
   const expected=expectedEdges(dimension);
   if(edges.length!==expected){
-   $('#hcNote').textContent=`خطای رسم: ${edges.length} یال به‌جای ${expected}.`;
+   $('#hcNote').textContent='خطای رسم: '+edges.length+' یال به‌جای '+expected+'.';
    return;
   }
-  const visibleEdges=separateOverlaps(edges);
-  const lineWidth=dimension>=7?1.15:dimension>=5?1.5:2.05;
+  const minDepth=Math.min(...points.map(point=>point.z));
+  const maxDepth=Math.max(...points.map(point=>point.z));
+  const depthRange=Math.max(1e-8,maxDepth-minDepth);
+  const lineWidth=dimension>=6?1.1:dimension>=4?1.45:2;
   ctx.lineCap='round';ctx.lineJoin='round';
-  // Draw all dark edge underlays first so a later underlay cannot erase an earlier visible edge.
-  ctx.strokeStyle='rgba(5,12,22,.96)';ctx.lineWidth=lineWidth+2.2;
-  for(const edge of visibleEdges){traceEdge(edge);ctx.stroke();}
-  // V14 depth coloring is retained; back edges are muted, never culled.
-  for(const edge of visibleEdges){
-   traceEdge(edge);
-   ctx.strokeStyle=edge.depth>=0?'#ffd36f':'#70839a';
+  // A dark underlay preserves contrast without changing any edge geometry.
+  ctx.strokeStyle='rgba(4,12,22,.94)';ctx.lineWidth=lineWidth+2;
+  for(const edge of edges){ctx.beginPath();ctx.moveTo(edge.a.x,edge.a.y);ctx.lineTo(edge.b.x,edge.b.y);ctx.stroke();}
+  // Every edge remains a straight segment between its actual projected vertices.
+  // Depth changes only tone and opacity, never visibility or position.
+  for(const edge of edges){
+   const t=Math.max(0,Math.min(1,(edge.depth-minDepth)/depthRange));
+   ctx.globalAlpha=.58+.42*t;
+   ctx.strokeStyle=t>.48?'#ffd36f':'#8ba0bb';
    ctx.lineWidth=lineWidth;
-   ctx.stroke();
+   ctx.beginPath();ctx.moveTo(edge.a.x,edge.a.y);ctx.lineTo(edge.b.x,edge.b.y);ctx.stroke();
   }
+  ctx.globalAlpha=1;
   ctx.fillStyle='#e7eff8';ctx.font='12px Tahoma';ctx.textAlign='center';
-  ctx.fillText(`فرافکنی ${dimension} بُعدی · ${points.length.toLocaleString('fa-IR')} رأس · ${edges.length.toLocaleString('fa-IR')} یال`,width/2,height-12);
-  window.__arHypercubeFrameStats={dimension,vertices:points.length,expectedEdges:expected,renderedEdges:visibleEdges.length,angle};
+  ctx.fillText('فرافکنی '+dimension+' بُعدی · '+points.length.toLocaleString('fa-IR')+' رأس · '+edges.length.toLocaleString('fa-IR')+' یال',width/2,height-12);
+  window.__arHypercubeFrameStats={dimension,vertices:points.length,expectedEdges:expected,renderedEdges:edges.length,angle};
  }
  slider.addEventListener('input',()=>{
   const next=Number(slider.value);
-  if(!Number.isInteger(next)||next<1||next>7)return;
+  if(!Number.isInteger(next)||next<0||next>7)return;
   dimension=next;updateCounts();render();
  });
  $('#hcPause').addEventListener('click',()=>{
@@ -482,13 +479,12 @@ $('#magicSavePng').onclick=saveMagicPng;$('#magicZoom').addEventListener('input'
  });
  if('ResizeObserver'in window)new ResizeObserver(resizeHypercubeCanvas).observe(canvas);
  else window.addEventListener('resize',resizeHypercubeCanvas);
+ slider.value=String(dimension);
  updateCounts();
  requestAnimationFrame(resizeHypercubeCanvas);
  raf=requestAnimationFrame(frame);
  window.resizeHypercubeCanvas=resizeHypercubeCanvas;
-})();
-
-// V11 floating mathematical keypad
+})();\n\n// V11 floating mathematical keypad
 (()=>{const panel=$('#webMathKeypad'),toggle=$('#webKeypadToggle'),grid=$('#webKeypadGrid');if(!panel||!toggle||!grid)return;const keys=['7','8','9','÷','⌫','4','5','6','×','(', '1','2','3','−',')','0','.','+','^','√(','π','e','!','%','Ans','sqrt(','sin(','cos(','tan(','log(','ln(','کسر','توان','جذر','پاک‌کردن','='];
 keys.forEach(k=>{const b=document.createElement('button');b.className='btn';b.textContent=k;b.style.padding='7px 3px';b.addEventListener('click',()=>{const input=$('#calcInput');if(k==='='){$('#calcRun').click();return}if(k==='⌫')input.value=input.value.slice(0,-1);else if(k==='پاک‌کردن')input.value='';else if(k==='کسر')input.value+='()/()';else if(k==='توان')input.value+='^()';else if(k==='جذر')input.value+='sqrt()';else input.value+=({'÷':'/','×':'*','−':'-','√(':'sqrt(','π':'pi','Ans':'ans'}[k]??k);input.focus();});grid.append(b)});
 const show=()=>{panel.hidden=!panel.hidden;toggle.setAttribute('aria-expanded',String(!panel.hidden))};toggle.addEventListener('click',show);$('#webKeypadClose').addEventListener('click',()=>{panel.hidden=true;toggle.setAttribute('aria-expanded','false')});document.addEventListener('keydown',e=>{if(e.key==='Escape')panel.hidden=true});})();
