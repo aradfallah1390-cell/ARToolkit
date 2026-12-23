@@ -301,54 +301,153 @@ function saveMagicPng(){if(!magicData){$('#magicStatus').textContent='ابتدا
 $('#magicGenerate').onclick=generateMagicUI;$('#magicVerify').onclick=()=>{if(!magicData){$('#magicStatus').textContent='ابتدا مربع بساز.';return}let valid=verifyMagic(magicData);$('#magicStatus').textContent=valid?'مربع معتبر است؛ تمام سطرها، ستون‌ها، دو قطر و یکتایی اعداد تأیید شد.':'مربع معتبر نیست؛ خانه‌های ویرایش‌شده یا الگوریتم را بررسی کن.'};$('#magicClear').onclick=()=>{magicData=null;$('#magicTableWrap').innerHTML='<div class="muted" style="padding:35px;text-align:center">جدول پاک شد.</div>';$('#magicTarget').textContent='مجموع جادویی: —';$('#magicStatus').textContent='';$('#magicSummary').hidden=true;};$('#magicSave').onclick=()=>{if(!magicData){$('#magicStatus').textContent='ابتدا مربع بساز.';return}const csv=magicData.map(r=>r.join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download=`magic-square-${magicData.length}.csv`;a.click();URL.revokeObjectURL(a.href)};
 $('#magicSavePng').onclick=saveMagicPng;$('#magicZoom').addEventListener('input',()=>{const v=Number($('#magicZoom').value);$('#magicZoomValue').textContent=magicDigits(v)+'٪';if(magicData)renderMagic()});$('#magicDigits').addEventListener('change',()=>{if(magicData)renderMagic()});
 (()=>{
- const canvas=$('#hypercubeCanvas');if(!canvas)return;const ctx=canvas.getContext('2d');
- const slider=$('#hcDimension'),output=$('#hcDimensionValue');let dimension=4,angle=0,running=true,last=0,raf=0,visible=true,frameCount=0;
+ const canvas=$('#hypercubeCanvas');if(!canvas)return;
+ const ctx=canvas.getContext('2d');
+ const slider=$('#hcDimension'),output=$('#hcDimensionValue');
+ let dimension=4,angle=0,running=true,last=0,raf=0,visible=!document.hidden,dpr=1;
+ const palette=['#63E6F5','#FFD166','#C4A1FF','#76E6A2','#FF8294','#79AFFF','#FF9F5A'];
  const choose=(n,k)=>{if(k<0||k>n)return 0;k=Math.min(k,n-k);let v=1;for(let i=1;i<=k;i++)v=v*(n-k+i)/i;return Math.round(v)};
- function updateCounts(){const v=2**dimension,e=dimension*2**(dimension-1),f=dimension>=2?choose(dimension,2)*2**(dimension-2):0,c=dimension>=3?choose(dimension,3)*2**(dimension-3):0;output.textContent=dimension.toLocaleString('fa-IR');$('#hcVertices').textContent=v.toLocaleString('fa-IR');$('#hcEdges').textContent=e.toLocaleString('fa-IR');$('#hcFaces').textContent=f.toLocaleString('fa-IR');$('#hcCells').textContent=c.toLocaleString('fa-IR');$('#hcNote').textContent=`در بُعد ${dimension} تمام ${e.toLocaleString('fa-IR')} یال در یک فرافکنی هم‌مقیاس رسم می‌شوند؛ رأس‌ها جداگانه با نقطه نمایش داده نمی‌شوند تا ساختار یال‌ها خوانا بماند. شمارش دقیق از فرمول‌های ترکیبیاتی به‌دست می‌آید.`;}
- function resizeHypercubeCanvas(){const ratio=Math.max(1,window.devicePixelRatio||1),w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight);if(canvas.width!==Math.round(w*ratio)||canvas.height!==Math.round(h*ratio)){canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio)}ctx.setTransform(ratio,0,0,ratio,0,0);render()}
- function projectAxis(n,j){if(n===1)return [1,0,0];if(n===2)return j===0?[1,0,0]:[0,1,0];const a=2*Math.PI*j/n;return [1/Math.sqrt(n),Math.sqrt(2/n)*Math.cos(a),Math.sqrt(2/n)*Math.sin(a)]}
- function projectedBase(){const n=dimension,count=1<<n,axes=Array.from({length:n},(_,j)=>projectAxis(n,j)),pts=new Array(count);for(let mask=0;mask<count;mask++){const coords=new Float64Array(n);for(let j=0;j<n;j++)coords[j]=(mask&(1<<j))?1:-1;if(n>1){const a=0,b=n-1,theta=angle*.72,c=Math.cos(theta),s=Math.sin(theta),x=coords[a],y=coords[b];coords[a]=x*c-y*s;coords[b]=x*s+y*c;}let x=0,y=0,z=0;for(let j=0;j<n;j++){x+=coords[j]*axes[j][0];y+=coords[j]*axes[j][1];z+=coords[j]*axes[j][2];}const cam=angle*.28,cc=Math.cos(cam),ss=Math.sin(cam),xx=x*cc-z*ss,zz=x*ss+z*cc;pts[mask]={x:xx,y:y*.94-zz*.34,z:y*.34+zz*.94};}return pts}
+ const expectedEdges=n=>n*(2**(n-1));
+ function updateCounts(){
+  const vertices=2**dimension,edges=expectedEdges(dimension);
+  const faces=dimension>=2?choose(dimension,2)*2**(dimension-2):0;
+  const cells=dimension>=3?choose(dimension,3)*2**(dimension-3):0;
+  output.textContent=dimension.toLocaleString('fa-IR');
+  $('#hcVertices').textContent=vertices.toLocaleString('fa-IR');
+  $('#hcEdges').textContent=edges.toLocaleString('fa-IR');
+  $('#hcFaces').textContent=faces.toLocaleString('fa-IR');
+  $('#hcCells').textContent=cells.toLocaleString('fa-IR');
+  $('#hcNote').textContent=`در هر فریم، همهٔ ${edges.toLocaleString('fa-IR')} یال واقعی و ${vertices.toLocaleString('fa-IR')} رأس رسم می‌شوند. هیچ یالی بر اساس عمق، زاویه یا جایگاه حذف نمی‌شود؛ ممکن است بعضی یال‌ها در فرافکنی دوبعدی از روی هم عبور کنند.`;
+ }
+ function resizeHypercubeCanvas(){
+  const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight);
+  dpr=Math.max(1,Math.min(2.5,window.devicePixelRatio||1));
+  const bw=Math.round(w*dpr),bh=Math.round(h*dpr);
+  if(canvas.width!==bw||canvas.height!==bh){canvas.width=bw;canvas.height=bh;}
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  render();
+ }
+ // An asymmetric projection basis prevents several dimensions from collapsing onto the same screen direction.
+ function axisVector(n,j){
+  const u=(j+.5)/n;
+  const z=1-2*u;
+  const radial=Math.sqrt(Math.max(0,1-z*z));
+  const theta=j*2.399963229728653+.37;
+  const length=.88+.12*Math.sin(j*1.713+.4);
+  return [length*radial*Math.cos(theta),length*radial*Math.sin(theta),length*z];
+ }
+ function projectVertices(){
+  const count=1<<dimension;
+  const axes=Array.from({length:dimension},(_,j)=>axisVector(dimension,j));
+  const cy=Math.cos(angle*.53),sy=Math.sin(angle*.53);
+  const cx=Math.cos(angle*.29),sx=Math.sin(angle*.29);
+  const cz=Math.cos(angle*.17),sz=Math.sin(angle*.17);
+  const vertices=new Array(count);
+  for(let mask=0;mask<count;mask++){
+   let x=0,y=0,z=0;
+   for(let j=0;j<dimension;j++){
+    const sign=(mask&(1<<j))?1:-1;
+    x+=sign*axes[j][0];y+=sign*axes[j][1];z+=sign*axes[j][2];
+   }
+   // 3D camera rotation; no coordinate or depth-based edge removal is applied later.
+   const x1=x*cy+z*sy,z1=-x*sy+z*cy;
+   const y2=y*cx-z1*sx,z2=y*sx+z1*cx;
+   const x3=x1*cz-y2*sz,y3=x1*sz+y2*cz;
+   const perspective=6.5/(6.5-z2*.16);
+   vertices[mask]={x:x3*perspective,y:y3*perspective,z:z2};
+  }
+  return vertices;
+ }
  function render(){
   const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
   ctx.clearRect(0,0,w,h);
-  const base=projectedBase();
-  const iso=base.map(p=>({x:(p.x-p.y)*.70710678,y:(p.x+p.y)*.40824829-p.z*.81649658,z:p.z}));
+  const vertices=projectVertices();
   let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;
-  for(const p of iso){minX=Math.min(minX,p.x);maxX=Math.max(maxX,p.x);minY=Math.min(minY,p.y);maxY=Math.max(maxY,p.y)}
+  for(const p of vertices){minX=Math.min(minX,p.x);maxX=Math.max(maxX,p.x);minY=Math.min(minY,p.y);maxY=Math.max(maxY,p.y);}
   const spanX=Math.max(1e-8,maxX-minX),spanY=Math.max(1e-8,maxY-minY);
-  const scale=Math.min(w*.82/spanX,h*.76/spanY),cx=(minX+maxX)/2,cy=(minY+maxY)/2;
-  const pts=iso.map(p=>({x:w/2+(p.x-cx)*scale,y:h/2+(p.y-cy)*scale,z:p.z}));
+  const scale=Math.min(w*.82/spanX,h*.72/spanY);
+  const centerX=(minX+maxX)/2,centerY=(minY+maxY)/2;
+  const points=vertices.map(p=>({x:w/2+(p.x-centerX)*scale,y:h*.47+(p.y-centerY)*scale,z:p.z}));
 
-  // Draw every genuine hypercube edge separately: dark outline first, then an opaque axis color.
-  // No edge filtering, depth hiding, or edge decimation is used.
-  ctx.lineCap='round';ctx.lineJoin='round';
-  const edgeWidth=dimension>=7?1.9:dimension>=5?2.25:2.8;
+  // Draw small open vertex rings first. Their centers stay transparent so they cannot cover edge strokes.
+  const nodeRadius=dimension>=6?2.0:dimension>=4?2.35:3.0;
+  ctx.lineWidth=1.15;
+  for(const p of points){
+   ctx.beginPath();ctx.arc(p.x,p.y,nodeRadius,0,Math.PI*2);
+   ctx.strokeStyle='rgba(245,248,255,.92)';ctx.stroke();
+  }
+
+  // Enumerate each undirected edge exactly once: mask has no bit on its axis.
+  const edges=[];
   for(let axis=0;axis<dimension;axis++){
-   ctx.beginPath();
-   for(let mask=0;mask<pts.length;mask++){
-    if((mask&(1<<axis))!==0)continue;
-    const a=pts[mask],b=pts[mask|(1<<axis)];
-    ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);
+   for(let mask=0;mask<points.length;mask++){
+    if(mask&(1<<axis))continue;
+    const target=mask|(1<<axis);
+    edges.push({a:points[mask],b:points[target],axis,depth:(points[mask].z+points[target].z)/2});
    }
-   ctx.strokeStyle='rgba(5,12,24,.98)';ctx.lineWidth=edgeWidth+2.2;ctx.stroke();
-   ctx.strokeStyle=`hsl(${Math.round(axis*360/dimension)} 92% 70%)`;ctx.lineWidth=edgeWidth;ctx.stroke();
   }
-
-  // Keep every vertex visible above the edges in every animation frame.
-  const vertexRadius=dimension>=7?2.35:dimension>=5?2.8:3.4;
-  for(const p of pts){
-   ctx.beginPath();ctx.arc(p.x,p.y,vertexRadius+1.15,0,Math.PI*2);
-   ctx.fillStyle='rgba(4,11,22,.98)';ctx.fill();
-   ctx.beginPath();ctx.arc(p.x,p.y,vertexRadius,0,Math.PI*2);
-   ctx.fillStyle='#fff4c7';ctx.fill();
+  const expected=expectedEdges(dimension);
+  if(edges.length!==expected){
+   $('#hcNote').textContent=`خطای شمارش رسم: ${edges.length} یال به‌جای ${expected}.`;
+   return;
   }
-  const edgeCount=dimension*2**(dimension-1);
+  // Depth sorting only sets drawing order; every edge remains opaque and is always rendered.
+  edges.sort((a,b)=>a.depth-b.depth);
+  ctx.lineCap='round';ctx.lineJoin='round';
+  const coreWidth=dimension>=7?1.12:dimension>=5?1.45:1.9;
+  for(const edge of edges){
+   ctx.beginPath();ctx.moveTo(edge.a.x,edge.a.y);ctx.lineTo(edge.b.x,edge.b.y);
+   ctx.strokeStyle='rgba(3,10,20,.96)';ctx.lineWidth=coreWidth+2.35;ctx.stroke();
+   ctx.beginPath();ctx.moveTo(edge.a.x,edge.a.y);ctx.lineTo(edge.b.x,edge.b.y);
+   ctx.strokeStyle=palette[edge.axis];ctx.lineWidth=coreWidth;ctx.stroke();
+  }
+  // Small bright center marks identify all vertices without masking the full edge network.
+  const centerRadius=dimension>=6?1.05:1.35;
+  for(const p of points){
+   ctx.beginPath();ctx.arc(p.x,p.y,centerRadius,0,Math.PI*2);
+   ctx.fillStyle='#F8FAFC';ctx.fill();
+  }
   ctx.fillStyle='#e7eff8';ctx.font='12px Tahoma';ctx.textAlign='center';
-  ctx.fillText(`نمایش همهٔ ${pts.length.toLocaleString('fa-IR')} رأس و ${edgeCount.toLocaleString('fa-IR')} یال · بُعد ${dimension}`,w/2,h-12);
+  ctx.fillText(`تمام ${points.length.toLocaleString('fa-IR')} رأس و ${edges.length.toLocaleString('fa-IR')} یال · بُعد ${dimension}`,w/2,h-12);
  }
- slider.addEventListener('input',()=>{dimension=Number(slider.value);updateCounts();render()});$('#hcPause').addEventListener('click',()=>{running=!running;$('#hcPause').textContent=running?'توقف چرخش':'ادامهٔ چرخش';if(running&&!raf)raf=requestAnimationFrame(frame)});$('#hcReset').addEventListener('click',()=>{angle=0;render()});
- function frame(t){raf=0;if(!running||!visible)return;if(t-last>40){angle+=.008;render();last=t}raf=requestAnimationFrame(frame)}
- document.addEventListener('visibilitychange',()=>{visible=!document.hidden;if(visible&&running&&!raf)raf=requestAnimationFrame(frame)});if('ResizeObserver'in window)new ResizeObserver(resizeHypercubeCanvas).observe(canvas);else window.addEventListener('resize',resizeHypercubeCanvas);updateCounts();requestAnimationFrame(resizeHypercubeCanvas);raf=requestAnimationFrame(frame);window.resizeHypercubeCanvas=resizeHypercubeCanvas;
+ slider.addEventListener('input',()=>{dimension=Number(slider.value);updateCounts();render();});
+ $('#hcPause').addEventListener('click',()=>{
+  running=!running;$('#hcPause').textContent=running?'توقف چرخش':'ادامهٔ چرخش';
+  if(running&&visible&&!raf)raf=requestAnimationFrame(frame);
+ });
+ $('#hcReset').addEventListener('click',()=>{angle=0;render();});
+ function frame(t){
+  raf=0;if(!running||!visible)return;
+  const delta=last?Math.min(50,t-last):16.7;
+  angle+=.009*(delta/34);
+  render();last=t;
+  raf=requestAnimationFrame(frame);
+ }
+ document.addEventListener('visibilitychange',()=>{
+  visible=!document.hidden;
+  if(visible&&running&&!raf)raf=requestAnimationFrame(frame);
+ });
+ if('ResizeObserver'in window)new ResizeObserver(resizeHypercubeCanvas).observe(canvas);
+ else window.addEventListener('resize',resizeHypercubeCanvas);
+ updateCounts();requestAnimationFrame(resizeHypercubeCanvas);
+ if(running)raf=requestAnimationFrame(frame);
+ window.resizeHypercubeCanvas=resizeHypercubeCanvas;
+})();
+
+// Independent homepage math-fact card. The original magic-square statistic remains unchanged.
+(()=>{
+ const text=$('#mathFactText'),button=$('#nextMathFact');if(!text||!button)return;
+ const facts=[
+  'مجموع اعداد ۱ تا n برابر n(n+۱)/۲ است.',
+  'تعداد رأس‌های یک ابرمکعب n‌بُعدی برابر ۲ به توان n است.',
+  'مجموع زاویه‌های داخلی یک nضلعی برابر (n−۲)×۱۸۰ درجه است.',
+  'تعداد قطرهای یک nضلعی برابر n(n−۳)/۲ است.',
+  'در مربع جادویی n×n، مجموع هر ردیف برابر n(n²+۱)/۲ است.',
+  'عدد ۶ یک عدد کامل است؛ چون ۱+۲+۳=۶.',
+  'عدد π نسبت محیط هر دایره به قطر همان دایره است.'
+ ];
+ let current=0;
+ button.addEventListener('click',()=>{current=(current+1)%facts.length;text.textContent=facts[current];});
 })();
 
 // V11 floating mathematical keypad
@@ -475,113 +574,124 @@ function geoRenderSolvedDiagram(shape,v,known,target){
  shape.addEventListener('change',build);unit.addEventListener('change',build);$('#solidCalculate').addEventListener('click',calculate);build();
 })();
 
-// Handwriting canvas and local OCR API. No image is sent to a remote service.
+// Persian-only browser OCR. The worker and Persian trained data are loaded automatically on first use.
 (()=>{
- const canvas=$('#handwritingCanvas');if(!canvas)return;const ctx=canvas.getContext('2d');let drawing=false,last=null,bridgeReady=false;
- function white(){ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height)}
- white();const undoStack=[];function saveUndo(){try{undoStack.push(ctx.getImageData(0,0,canvas.width,canvas.height));if(undoStack.length>12)undoStack.shift()}catch{}}
- function pos(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height}}
- function hasInk(){try{const data=ctx.getImageData(0,0,canvas.width,canvas.height).data;for(let i=0;i<data.length;i+=4)if(data[i]<225||data[i+1]<225||data[i+2]<225)return true;}catch{}return false}
- canvas.addEventListener('pointerdown',e=>{saveUndo();drawing=true;last=pos(e);canvas.setPointerCapture(e.pointerId);ctx.beginPath();ctx.arc(last.x,last.y,Number($('#ocrPen').value),0,2*Math.PI);ctx.fillStyle='#101a2b';ctx.fill()});
- canvas.addEventListener('pointermove',e=>{if(!drawing)return;const p=pos(e);ctx.strokeStyle='#101a2b';ctx.lineWidth=Number($('#ocrPen').value);ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.stroke();last=p});
- ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>canvas.addEventListener(ev,()=>{drawing=false;last=null}));
- $('#ocrReset').onclick=()=>{saveUndo();white();$('#ocrStatus').textContent='صفحه پاک شد.'};$('#ocrUndo').onclick=()=>{const state=undoStack.pop();if(state)ctx.putImageData(state,0,0);else $('#ocrStatus').textContent='حرکتی برای بازگردانی وجود ندارد.'};
- $('#ocrDownload').onclick=()=>{const a=document.createElement('a');a.href=canvas.toDataURL('image/png');a.download='ARcalculator-handwriting.png';a.click()};
- $('#ocrFile').addEventListener('change',e=>{const f=e.target.files?.[0];if(!f)return;if(f.size>20*1024*1024){$('#ocrStatus').textContent='حجم تصویر بیش از ۲۰ مگابایت است.';return}const reader=new FileReader();reader.onerror=()=>$('#ocrStatus').textContent='خواندن فایل تصویر ناموفق بود.';reader.onload=()=>{const img=new Image();img.onerror=()=>$('#ocrStatus').textContent='فایل انتخاب‌شده تصویر سالمی نیست.';img.onload=()=>{saveUndo();white();const scale=Math.min(canvas.width/img.width,canvas.height/img.height);const w=img.width*scale,h=img.height*scale;ctx.drawImage(img,(canvas.width-w)/2,(canvas.height-h)/2,w,h);$('#ocrStatus').textContent='تصویر آماده است؛ نوع تشخیص را انتخاب کن.'};img.src=reader.result};reader.readAsDataURL(f)});
- async function requestLocal(path,options={}){
-  const base=location.origin;let response;
-  try{response=await fetch(base+path,{cache:'no-store',...options})}
-  catch{throw new Error('سرویس پردازش تصویر در دسترس نیست. ابتدا setup_web_local.bat را یک‌بار اجرا کن؛ سپس run_web_local.bat را بزن و صفحه را از نشانی http://127.0.0.1:8000 باز کن. محاسبهٔ متن تایپ‌شده بدون این سرویس کار می‌کند.')}
-  const contentType=(response.headers.get('content-type')||'').toLowerCase();
-  if(!contentType.includes('application/json')){
-    throw new Error('این صفحه از وب‌سرور ساده یا میزبانی ثابت باز شده است و مسیر OCR در آن وجود ندارد. برای تشخیص تصویر باید run_web_local.bat را اجرا کنی و از http://127.0.0.1:8000 وارد شوی.');
-  }
-  let data;try{data=await response.json()}catch{throw new Error('پاسخ سرویس محلی قابل‌خواندن نیست؛ سرویس را ببند و دوباره اجرا کن.')}
-  if(!response.ok)throw new Error(data.error||'سرویس محلی نتوانست تصویر را پردازش کند.');
-  return data;
+ const fileInput=$('#ocrFile');if(!fileInput)return;
+ const recognizeButton=$('#ocrRecognize'),clearButton=$('#ocrClear');
+ const status=$('#ocrStatus'),preview=$('#ocrPreviewImage'),previewWrap=$('#ocrImageWrap');
+ let selectedFile=null,previewUrl=null,worker=null,workerPromise=null,scriptPromise=null;
+ const TESSERACT_CDN='https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/tesseract.min.js';
+ const TESSERACT_FALLBACK='https://unpkg.com/tesseract.js@7.0.0/dist/tesseract.min.js';
+ function setStatus(message){status.textContent=message;}
+ function loadScript(url){return new Promise((resolve,reject)=>{
+  const script=document.createElement('script');script.src=url;script.async=true;script.crossOrigin='anonymous';
+  script.onload=()=>resolve();script.onerror=()=>{script.remove();reject(new Error('بارگیری کتابخانهٔ OCR ناموفق بود.'))};
+  document.head.append(script);
+ });}
+ async function loadTesseract(){
+  if(window.Tesseract)return window.Tesseract;
+  if(scriptPromise)return scriptPromise;
+  scriptPromise=(async()=>{
+   try{await loadScript(TESSERACT_CDN)}
+   catch{await loadScript(TESSERACT_FALLBACK)}
+   if(!window.Tesseract||typeof window.Tesseract.createWorker!=='function')throw new Error('کتابخانهٔ OCR بارگیری شد اما موتور قابل اجرا نیست.');
+   return window.Tesseract;
+  })();
+  try{return await scriptPromise}catch(error){scriptPromise=null;throw error;}
  }
- async function apiHealth(silent=false){
-  const buttons=['#ocrPrinted','#ocrHandwriting','#ocrPersianHandwriting'];
-  try{
-    const d=await requestLocal('/api/health');bridgeReady=true;
-    $('#ocrStatus').textContent=`سرویس محلی فعال است · متن چاپی: ${d.printed_ocr?'آماده':'نیازمند Tesseract و زبان‌ها'} · دست‌خط فارسی: ${d.persian_handwriting?'آماده':'برای استفاده، موتور فارسی را نصب کن'} · فرمول ریاضی: ${d.handwriting_formula?'آماده':'اختیاری و نصب‌نشده'}. تصویر روی همین رایانه پردازش می‌شود.`;
-    $('#ocrInstallHandwriting').hidden=!!d.handwriting_formula;
-    $('#ocrInstallHandwriting').disabled=!!d.install?.running;
-    $('#ocrInstallPersianHandwriting').hidden=!!d.persian_handwriting;
-    $('#ocrInstallPersianHandwriting').disabled=!!d.persian_install?.running;
-    buttons.forEach(id=>$(id).disabled=false);
-    return d;
-  }catch{
-    bridgeReady=false;
-    $('#ocrStatus').textContent='سرویس OCR محلی در دسترس نیست. دکمهٔ تشخیص را بزن تا راهنما ببینی؛ برای خواندن تصویر، یک‌بار setup_web_local.bat و سپس run_web_local.bat را اجرا کن. حل عبارت تایپ‌شده در همین مرورگر فعال است.';
-    $('#ocrInstallHandwriting').hidden=false;$('#ocrInstallHandwriting').disabled=true;
-    $('#ocrInstallPersianHandwriting').hidden=false;$('#ocrInstallPersianHandwriting').disabled=true;
-    buttons.forEach(id=>$(id).disabled=false);
-    return null;
-  }
- }
- $('#ocrInstallHandwriting').onclick=async()=>{
-  const btn=$('#ocrInstallHandwriting');btn.disabled=true;
-  try{await requestLocal('/api/install/handwriting',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({})});$('#ocrStatus').textContent='درخواست نصب موتور فرمول‌خوان ثبت شد…';await pollInstall();}
-  catch(err){$('#ocrStatus').textContent=err.message;btn.disabled=false;}
- };
- async function pollInstall(){
-  const btn=$('#ocrInstallHandwriting');
-  for(let i=0;i<240;i++){
-   await new Promise(resolve=>setTimeout(resolve,1500));
-   try{const d=await requestLocal('/api/install/status');$('#ocrStatus').textContent=d.message||'در حال دریافت مدل…';
-    if(!d.running){if(d.success){$('#ocrStatus').textContent='موتور فرمول‌خوان آماده است.';btn.hidden=true;}else{$('#ocrStatus').textContent='نصب کامل نشد: '+(d.error||'خطای نامشخص');btn.disabled=false;}await apiHealth(true);return;}
-   }catch(err){$('#ocrStatus').textContent=err.message;btn.disabled=false;return;}
-  }
-  $('#ocrStatus').textContent='نصب بیش از حد طول کشید؛ وضعیت سرویس را بررسی کن.';btn.disabled=false;
- }
- $('#ocrInstallPersianHandwriting').onclick=async()=>{
-  const btn=$('#ocrInstallPersianHandwriting');btn.disabled=true;
-  try{await requestLocal('/api/install/persian-handwriting',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({})});$('#ocrStatus').textContent='نصب موتور فارسی آغاز شد؛ دریافت کتابخانه‌ها و مدل انجام می‌شود.';await pollPersianInstall();}
-  catch(err){$('#ocrStatus').textContent=err.message;btn.disabled=false;}
- };
- async function pollPersianInstall(){
-  const btn=$('#ocrInstallPersianHandwriting');
-  for(let i=0;i<300;i++){
-   await new Promise(resolve=>setTimeout(resolve,2000));
-   try{const d=await requestLocal('/api/install/persian-handwriting/status');$('#ocrStatus').textContent=d.message||'در حال نصب موتور فارسی…';
-    if(!d.running){if(d.success){$('#ocrStatus').textContent='موتور خواندن دست‌خط فارسی آماده است.';btn.hidden=true;}else{$('#ocrStatus').textContent='نصب کامل نشد: '+(d.error||'خطای نامشخص');btn.disabled=false;}await apiHealth(true);return;}
-   }catch(err){$('#ocrStatus').textContent=err.message;btn.disabled=false;return;}
-  }
-  $('#ocrStatus').textContent='نصب بیش از حد طول کشید؛ اتصال و فضای خالی دستگاه را بررسی کن.';btn.disabled=false;
- }
- async function recognize(path,mode){
-  if(!hasInk()){$('#ocrStatus').textContent='ابتدا روی صفحه چیزی بنویس یا یک تصویر بارگذاری کن.';return;}
-  const button=mode==='formula'?$('#ocrHandwriting'):mode==='persian'?$('#ocrPersianHandwriting'):$('#ocrPrinted');
-  button.disabled=true;$('#ocrStatus').textContent='در حال بررسی موتور و آماده‌سازی تصویر…';
-  try{
-    const health=await requestLocal('/api/health');
-    if(mode==='formula'&&!health.handwriting_formula)throw Error('موتور فرمول‌خوان نصب نیست؛ دکمهٔ «نصب موتور فرمول‌خوان» را بزن. این موتور برای تصویر فرمول است، نه متن فارسی.');
-    if(mode==='persian'&&!health.persian_handwriting)throw Error('موتور دست‌خط فارسی نصب نیست؛ دکمهٔ «دانلود موتور دست‌خط فارسی» را بزن. نصب آن اختیاری و نسبتاً حجیم است.');
-    if(mode==='printed'&&!health.printed_ocr)throw Error('Tesseract یا داده‌های زبان فارسی/انگلیسی آماده نیستند؛ setup_web_local.bat را اجرا کن.');
-    $('#ocrStatus').textContent='در حال خواندن تصویر روی همین رایانه…';
-    const data=await requestLocal(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image:canvas.toDataURL('image/png')})});
-    if(!data.ok)throw Error(data.error||'تشخیص تصویر ناموفق بود.');
-    if(mode==='formula'){
-      $('#ocrRecognized').value=data.expression||'';
-      $('#ocrLatex').textContent='فرمول تشخیص‌داده‌شده: '+(data.latex||'—');
-      $('#ocrSolution').textContent=data.warning||'فرمول استخراج شد؛ پیش از حل آن را بررسی و اصلاح کن.';
-    }else{
-      $('#ocrRecognized').value=data.text||'';
-      $('#ocrLatex').textContent=`موتور: ${mode==='persian'?'Bina فارسی':'Tesseract'} · اطمینان تقریبی: ${data.confidence??'—'}`;
-      $('#ocrSolution').textContent=(data.warning||'متن استخراج شد.')+' آن را بازبینی و در صورت نیاز ویرایش کن.';
+ async function getWorker(){
+  if(worker)return worker;
+  if(workerPromise)return workerPromise;
+  workerPromise=(async()=>{
+   const api=await loadTesseract();
+   // The language list is intentionally only `fas`; no English or Arabic OCR model is loaded.
+   const instance=await api.createWorker('fas',1,{
+    logger:event=>{
+     if(!event||!event.status)return;
+     const pct=Number.isFinite(event.progress)?` ${Math.round(event.progress*100)}٪`:'';
+     if(event.status==='loading language traineddata')setStatus('در حال بارگیری مدل فارسی…'+pct);
+     else if(event.status==='loading tesseract core')setStatus('در حال آماده‌سازی موتور OCR…'+pct);
+     else if(event.status==='recognizing text')setStatus('در حال خواندن متن فارسی…'+pct);
+     else setStatus('آماده‌سازی OCR: '+event.status+pct);
     }
-    $('#ocrStatus').textContent='تشخیص تمام شد. متن را با تصویر اصلی مقایسه کن؛ سپس در صورت نیاز «حل عبارت اصلاح‌شده» را بزن.';
-  }catch(err){$('#ocrStatus').textContent=err.message||'پردازش تصویر ناموفق بود.';}
-  finally{button.disabled=false;}
+   });
+   await instance.setParameters({preserve_interword_spaces:'1',user_defined_dpi:'300'});
+   worker=instance;return instance;
+  })();
+  try{return await workerPromise}catch(error){workerPromise=null;throw error;}
  }
- $('#ocrHandwriting').onclick=()=>recognize('/api/handwriting/recognize','formula');
- $('#ocrPersianHandwriting').onclick=()=>recognize('/api/persian-handwriting/recognize','persian');
- $('#ocrPrinted').onclick=()=>recognize('/api/printed/recognize','printed');
- function solveEditedMath(raw){const text=normalizeFaText(raw).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[×·]/g,'*').replace(/÷/g,'/').replace(/[−–]/g,'-').replace(/²/g,'^2').replace(/³/g,'^3').trim();if(!text)throw Error('عبارت خالی است.');if(!text.includes('=')){const value=calculateExpression(text);return `نتیجه: ${value}\n\nعبارت در موتور محاسباتی مرورگر ارزیابی شد.`}const parts=text.split('=');if(parts.length!==2||!/[xX]/.test(text))throw Error('برای حل معادله، یک علامت مساوی و متغیر x وارد کن.');const f=x=>calculateExpression(parts[0].replace(/[xX]/g,`(${x})`))-calculateExpression(parts[1].replace(/[xX]/g,`(${x})`));const f0=f(0),f1=f(1),fm=f(-1),f2=f(2),A=(f1+fm)/2-f0,B=(f1-fm)/2,C=f0;if(Math.abs((4*A+2*B+C)-f2)>1e-7*Math.max(1,Math.abs(f2)))throw Error('این نسخه معادله‌های خطی و درجهٔ دوم عددی را حل می‌کند؛ این عبارت در این الگو قرار نمی‌گیرد.');if(Math.abs(A)<1e-10){if(Math.abs(B)<1e-10)throw Error(Math.abs(C)<1e-10?'دو طرف معادله همواره برابرند.':'این معادله جواب ندارد.');const x=-C/B;return `جواب: x = ${x}\n\nمراحل:\n۱. دو طرف را به یک طرف منتقل می‌کنیم.\n۲. ضریب x برابر ${B} و جملهٔ ثابت برابر ${C} است.\n۳. x = −(${C}) ÷ (${B}) = ${x}.`}const D=B*B-4*A*C;if(D<0)return `معادله در اعداد حقیقی جواب ندارد.\nممیّز: ${D}`;const x1=(-B+Math.sqrt(D))/(2*A),x2=(-B-Math.sqrt(D))/(2*A);return `جواب‌ها: x₁ = ${x1} ، x₂ = ${x2}\n\nمراحل:\n۱. ضرایب: a=${A}، b=${B}، c=${C}.\n۲. ممیّز: Δ=b²−۴ac=${D}.\n۳. از فرمول درجهٔ دوم استفاده می‌کنیم.`}
- $('#ocrSolveEdited').onclick=()=>{const text=$('#ocrRecognized').value.trim();if(!text){$('#ocrSolution').textContent='ابتدا عبارت را بنویس یا خروجی OCR را وارد کن.';return}try{$('#ocrSolution').textContent=solveEditedMath(text)}catch(err){$('#ocrSolution').textContent='حل نشد: '+err.message}};
- apiHealth(true);
+ fileInput.addEventListener('change',()=>{
+  const file=fileInput.files?.[0]||null;
+  if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=null;}
+  selectedFile=null;previewWrap.hidden=true;preview.removeAttribute('src');
+  if(!file){recognizeButton.disabled=true;return;}
+  if(!/^image\/(png|jpeg|webp|bmp)$/.test(file.type)){
+   setStatus('فقط تصویر PNG، JPG، WEBP یا BMP انتخاب کن.');recognizeButton.disabled=true;return;
+  }
+  if(file.size>20*1024*1024){setStatus('حجم تصویر نباید بیشتر از ۲۰ مگابایت باشد.');recognizeButton.disabled=true;return;}
+  selectedFile=file;previewUrl=URL.createObjectURL(file);preview.src=previewUrl;previewWrap.hidden=false;
+  recognizeButton.disabled=false;setStatus('تصویر آماده است. برای خواندن، دکمهٔ «خواندن متن فارسی» را بزن.');
+ });
+ recognizeButton.addEventListener('click',async()=>{
+  if(!selectedFile){setStatus('ابتدا یک تصویر انتخاب کن.');return;}
+  recognizeButton.disabled=true;
+  try{
+   setStatus('در حال آماده‌سازی موتور فارسی…');
+   const activeWorker=await getWorker();
+   setStatus('در حال خواندن متن چاپی فارسی…');
+   const result=await activeWorker.recognize(selectedFile);
+   const text=String(result?.data?.text||'').trim();
+   $('#ocrRecognized').value=text;
+   if(!text){setStatus('متنی پیدا نشد. عکس روشن‌تر و صاف‌تری انتخاب کن.');}
+   else setStatus(`خواندن تمام شد. زبان فعال: فارسی · اطمینان تقریبی: ${Number.isFinite(result.data.confidence)?Math.round(result.data.confidence)+'٪':'نامشخص'}. متن را بازبینی و ویرایش کن.`);
+  }catch(error){
+   const message=String(error?.message||error||'خطای نامشخص');
+   setStatus('OCR اجرا نشد: '+message+'؛ اتصال اینترنت و اجازهٔ بارگیری فایل‌های مدل را بررسی کن.');
+  }finally{recognizeButton.disabled=!selectedFile;}
+ });
+ clearButton.addEventListener('click',()=>{
+  selectedFile=null;fileInput.value='';recognizeButton.disabled=true;
+  if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=null;}
+  preview.removeAttribute('src');previewWrap.hidden=true;
+  $('#ocrRecognized').value='';$('#ocrMathInput').value='';$('#ocrSolution').textContent='پس از واردکردن عبارت ریاضی، پاسخ و مراحل حل اینجا نمایش داده می‌شوند.';
+  renderMathPreview('');setStatus('تصویر و متن پاک شدند.');
+ });
+ function renderMathPreview(raw){
+  const box=$('#ocrMathPreview');box.replaceChildren();
+  const value=String(raw||'');
+  if(!value){box.textContent='پیش‌نمایش متغیر x با قلم ریاضی';return;}
+  let plain='';
+  const flush=()=>{if(plain){box.append(document.createTextNode(plain));plain='';}};
+  const separators=' \t\n([{=+-*/×÷,;:)]}';
+  for(let i=0;i<value.length;i++){
+   const ch=value[i];
+   const isVariable=(ch==='x'||ch==='X')&&(i===0||separators.includes(value[i-1]))&&(i===value.length-1||separators.includes(value[i+1]));
+   if(isVariable){flush();const span=document.createElement('span');span.className='math-variable';span.textContent=ch;box.append(span);}
+   else plain+=ch;
+  }
+  flush();
+ }
+ $('#ocrMathInput').addEventListener('input',event=>renderMathPreview(event.target.value));
+ function solveEditedMath(raw){
+  const text=normalizeFaText(raw).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[×·]/g,'*').replace(/÷/g,'/').replace(/[−–]/g,'-').replace(/²/g,'^2').replace(/³/g,'^3').trim();
+  if(!text)throw Error('عبارت خالی است.');
+  if(!text.includes('=')){const value=calculateExpression(text);return `نتیجه: ${value}\n\nعبارت در موتور محاسباتی مرورگر ارزیابی شد.`;}
+  const parts=text.split('=');if(parts.length!==2||!/[xX]/.test(text))throw Error('برای حل معادله، یک علامت مساوی و متغیر x وارد کن.');
+  const f=x=>calculateExpression(parts[0].replace(/[xX]/g,`(${x})`))-calculateExpression(parts[1].replace(/[xX]/g,`(${x})`));
+  const f0=f(0),f1=f(1),fm=f(-1),f2=f(2),A=(f1+fm)/2-f0,B=(f1-fm)/2,C=f0;
+  if(Math.abs((4*A+2*B+C)-f2)>1e-7*Math.max(1,Math.abs(f2)))throw Error('این نسخه معادله‌های خطی و درجهٔ دوم عددی را حل می‌کند؛ این عبارت در این الگو قرار نمی‌گیرد.');
+  if(Math.abs(A)<1e-10){if(Math.abs(B)<1e-10)throw Error(Math.abs(C)<1e-10?'دو طرف معادله همواره برابرند.':'این معادله جواب ندارد.');const x=-C/B;return `جواب: x = ${x}\n\nمراحل:\n۱. دو طرف را به یک طرف منتقل می‌کنیم.\n۲. ضریب x برابر ${B} و جملهٔ ثابت برابر ${C} است.\n۳. x = −(${C}) ÷ (${B}) = ${x}.`;}
+  const D=B*B-4*A*C;if(D<0)return `معادله در اعداد حقیقی جواب ندارد.\nممیّز: ${D}`;
+  const x1=(-B+Math.sqrt(D))/(2*A),x2=(-B-Math.sqrt(D))/(2*A);return `جواب‌ها: x₁ = ${x1} ، x₂ = ${x2}\n\nمراحل:\n۱. ضرایب: a=${A}، b=${B}، c=${C}.\n۲. ممیّز: Δ=b²−۴ac=${D}.\n۳. از فرمول درجهٔ دوم استفاده می‌کنیم.`;
+ }
+ $('#ocrSolveEdited').addEventListener('click',()=>{
+  const expression=$('#ocrMathInput').value.trim();
+  try{$('#ocrSolution').textContent=solveEditedMath(expression);}
+  catch(error){$('#ocrSolution').textContent='حل نشد: '+error.message;}
+ });
+ window.addEventListener('pagehide',()=>{if(previewUrl)URL.revokeObjectURL(previewUrl);});
 })();
+
 
 
 let deferredInstallPrompt=null;const installButton=$('#installAppBtn');

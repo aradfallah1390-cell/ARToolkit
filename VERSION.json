@@ -1,7 +1,7 @@
 {
   "product": "ARcalculator",
-  "version": "14.0.0",
-  "display_name": "ARcalculator V14",
+  "version": "15.1.0",
+  "display_name": "ARcalculator V15.1 Web",
   "web": "PWA",
   "web_ui": "JavaScript application modules with HTML/CSS shell",
   "features": [
@@ -15,14 +15,16 @@
     "solid geometry",
     "hypercube projection",
     "magic squares",
-    "local OCR bridge",
-    "handwritten math formula OCR (experimental)",
     "teacher materials and PDF sources",
     "statistics",
     "number theory",
     "unit conversions",
-    "subtle optional interface sound effects"
+    "subtle optional interface sound effects",
+    "Persian-only browser OCR for printed text",
+    "all hypercube edges rendered at every animation frame (dimensions 1–7)",
+    "homepage math facts displayed separately from the magic-square limit statistic"
   ],
-  "ocr_note": "Printed text recognition uses Tesseract through optional local companion service. pix2tex is for mathematical formula images and experimental handwriting only; it is not Persian freeform handwriting OCR. Typed-expression solving runs in browser JavaScript.",
-  "sound_note": "No Soundboard, music studio, ambience, metronome or file player. Only optional low-volume UI feedback effects."
+  "ocr_note": "Browser OCR uses Tesseract.js 7.0.0 with the Persian-only fas language model. The first use loads the engine and model automatically from a CDN; internet is required for the initial load. This targets printed Persian text, not handwriting or specialist math-formula recognition.",
+  "sound_note": "No Soundboard, music studio, ambience, metronome or file player. Only optional low-volume UI feedback effects.",
+  "hypercube_note": "Dimensions 1–7. Every undirected edge is enumerated and rendered on every frame; no depth-based edge culling is applied."
 }

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'arcalculator-v14-cache-15';
+const CACHE_NAME = 'arcalculator-v15-cache-1';
 const APP_FILES = [
   './', './index.html', './VERSION.json', './lessons.js', './grade8_curriculum.js', './grade8_questions.js', './teacher_materials.js', './geometry_questions.js', './ui_effects.js', './app.js', './manifest.webmanifest', './teacher_resources/source_catalog.json',
   './icons/icon-192.png', './icons/icon-512.png', './icons/favicon-32.png',
@@ -24,7 +24,6 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
-  if (new URL(request.url).pathname.includes('/api/')) return;
   event.respondWith(caches.match(request).then(cached => cached || fetch(request).then(response => {
     if (response.ok) {
       const copy = response.clone();
