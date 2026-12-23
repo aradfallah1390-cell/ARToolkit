@@ -53,6 +53,18 @@ body{background:radial-gradient(circle at 82% -10%,#15334a 0,transparent 34%),va
 
 .hypercube-controls{flex-wrap:wrap}.hypercube-controls .field{flex:1 1 220px}.hypercube-controls .btn{flex:0 1 auto}
 #hypercubeCanvas{height:460px;min-height:300px;max-width:100%}@media(max-width:620px){#hypercubeCanvas{height:350px;min-height:300px}.hypercube-controls .btn{flex:1 1 130px}}
+
+.ocr-action-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.ocr-shape-panel{border:1px solid var(--line);border-radius:15px;background:#0d192a;padding:13px;display:grid;gap:8px}
+.ocr-shape-preview{width:100%;max-width:420px;margin:auto}.ocr-shape-preview svg{display:block;width:100%;height:auto;border-radius:12px}
+.ocr-shape-panel p{margin:0;font-size:12px;line-height:1.9}
+.ocr-correction-list{display:grid;gap:7px}
+.ocr-correction-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:11px;background:#101d30;font-size:13px}
+.ocr-model-note{margin:0;font-size:12px;line-height:1.9}
+.ocr-solve-toggle{display:flex;align-items:flex-start;gap:8px;padding:10px;border:1px solid var(--line);border-radius:11px;background:#101d30;color:var(--text);font-size:13px;line-height:1.8}
+.ocr-solve-toggle input{margin-top:5px;flex:0 0 auto;accent-color:var(--yellow)}
+@media(max-width:620px){.ocr-action-grid{grid-template-columns:1fr}.ocr-correction-row{align-items:flex-start;flex-direction:column}.ocr-correction-row .btn{width:100%}}
+
 </style>
 </head>
 <body>
@@ -250,12 +262,19 @@ body{background:radial-gradient(circle at 82% -10%,#15334a 0,transparent 34%),va
       <div class="input-row"><button class="btn" id="ocrCrop" type="button" disabled>اعمال برش</button><button class="btn" id="ocrRotate" type="button" disabled>چرخش ۹۰ درجه</button><button class="btn" id="ocrResetImage" type="button" disabled>بازنشانی تصویر</button></div>
       <label class="field">اصلاح کنتراست تصویر <output id="ocrContrastValue">۱۰۰٪</output><input id="ocrContrast" type="range" min="50" max="200" value="100" step="5" disabled></label>
       <div class="input-row"><button class="btn primary" id="ocrRecognize" disabled>خواندن متن فارسی</button><button class="btn" id="ocrClear">پاک‌کردن تصویر و متن</button></div>
+      <div class="ocr-action-grid"><button class="btn" id="ocrDetectShape" type="button" disabled>شناسایی و بازسازی شکل</button><button class="btn" id="ocrSuggestCorrections" type="button">حدس و پیشنهاد اصلاح متن</button></div>
+      <div id="ocrShapeResult" class="ocr-shape-panel" hidden><div id="ocrShapePreview" class="ocr-shape-preview"></div><p id="ocrShapeInfo" class="muted"></p><button class="btn yellow" id="ocrShapeSave" type="button">ذخیرهٔ شکل بازسازی‌شده (SVG)</button></div>
       <div id="ocrStatus" class="notice" role="status" aria-live="polite">یک عکس یا PDF فارسی انتخاب کن. مدل فارسی در اولین استفاده به‌صورت خودکار بارگیری می‌شود.</div>
     </div>
     <div class="panel stack">
       <h3 style="color:var(--yellow);margin:0">متن تشخیص‌داده‌شده</h3>
       <p class="muted">خروجی قابل ویرایش است. چیدمان متن، عددها و علامت‌های ریاضی را با عکس اصلی مقایسه کن.</p>
       <label class="field">متن فارسی<textarea id="ocrRecognized" rows="9" dir="rtl" placeholder="متن فارسیِ تشخیص‌داده‌شده اینجا نمایش داده می‌شود."></textarea></label>
+      <div id="ocrCorrectionInfo" class="notice" hidden></div>
+      <div id="ocrCorrectionList" class="ocr-correction-list"></div>
+      <button class="btn yellow" id="ocrApplyCorrections" type="button" disabled>اعمال همهٔ پیشنهادهای اصلاح</button>
+      <p class="muted ocr-model-note">پیشنهادگر سبک و محلی از واژه‌نامهٔ ریاضی، شباهت نویسه‌ها و بافت جمله استفاده می‌کند. متن به سرور فرستاده نمی‌شود؛ پیشنهادها قطعی نیستند و باید بازبینی شوند. این ابزار از روی خروجی OCR حدس می‌زند و دست‌خط را مستقیماً نمی‌خواند.</p>
+      <label class="ocr-solve-toggle"><input type="checkbox" id="ocrSolveAfterTransfer"> پس از انتقال، تلاش برای حل خودکار عبارت یا معادله را هم انجام بده</label>
       <button class="btn" id="ocrSendToMath" type="button">انتقال متن ویرایش‌شده به کادر حل سؤال</button>
       <h3 style="color:var(--yellow);margin:4px 0 0">عبارت ریاضی برای حل</h3>
       <label class="field">عبارت را جداگانه وارد یا اصلاح کن<input id="ocrMathInput" dir="ltr" inputmode="text" placeholder="مثال: 2*x + 3 = 7"></label>
@@ -366,5 +385,6 @@ body{background:radial-gradient(circle at 82% -10%,#15334a 0,transparent 34%),va
 <script src="teacher_materials.js" defer></script>
 <script src="geometry_questions.js" defer></script>
 <script src="app.js" defer></script>
+<script src="ocr_assistant.js" defer></script>
 </body>
 </html>
