@@ -139,7 +139,7 @@ solveButton.addEventListener('click',solve);
 $('#ocrSolverClear')?.addEventListener('click',()=>{question.value='';method.value='';fields.replaceChildren();resultBox.textContent='پاسخ و مراحل حل اینجا نمایش داده می‌شود.';stepsBox.replaceChildren();classification.textContent='متن سؤال پاک شد.';});
 $('#ocrSolverBackToOCR')?.addEventListener('click',()=>document.querySelector('[data-view="questionOCR"]')?.click());
 $('#ocrSolverOpenTeacher')?.addEventListener('click',()=>{
- const target=classify(question.value);
+ const detected=classify(question.value),target=detected|| (method.value?{id:method.value}:null);
  if(target){
   const teacherMethod=$('#tmMethod');
   if(teacherMethod){teacherMethod.value=target.id;teacherMethod.dispatchEvent(new Event('change',{bubbles:true}));}
