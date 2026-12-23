@@ -8,7 +8,7 @@ const api=window.AR_TEACHER_SOLVER;
 if(!api||!window.AR_TEACHER_MATERIALS){classification.textContent='موتور حل‌گر بارگیری نشده است؛ صفحه را تازه‌سازی کن.';return;}
 const specs=api.specs,names=api.names;
 const labels={square_sum:'مربع مجموع',square_difference:'مربع تفاضل',difference_squares:'تفاضل دو مربع'};
-const numberFields=new Set(['first','last','step','ratio','terms','start','end','a_num','a_den','b_num','b_den','n','limit','a','b','angle','c','vertex_angle','angle_a','x','y','coef1','x1','y1','z1','coef2','x2','y2','z2','coefficient']);
+const numberFields=new Set(['first','last','step','ratio','terms','start','end','a_num','a_den','b_num','b_den','n','limit','a','b','angle','c','vertex_angle','angle_a','x','y','coef1','x1','y1','z1','coef2','x2','y2','z2','coefficient','d','e','f']);
 const rules=[
  {id:'sieve',re:/غربال|اعداد اول کوچک‌تر|اعداد اول کمتر/,why:'عبارت «غربال» یا جست‌وجوی اعداد اول'},
  {id:'divisor_report',re:/شمارنده|مقسوم.?علیه|تعداد مقسوم/,why:'شمارش شمارنده‌ها'},
@@ -45,7 +45,7 @@ function classify(text){
  return null;
 }
 function extractNumbers(text){
- const cleaned=normalizeDigits(text).replace(/(?:سؤال|تمرین|شماره|صفحه)\s*\d+/g,' ');
+ const cleaned=normalizeDigits(text).replace(/(?:سؤال|تمرین|شماره|صفحه|فصل)\s*\d+/g,' ');
  return Array.from(cleaned.matchAll(/-?\d+(?:\.\d+)?/g),m=>m[0]).slice(0,12);
 }
 function extractFractions(text){
@@ -87,7 +87,7 @@ function fillSuggestedValues(id,text){
  else if(id==='fraction_operation'&&fractions.length>=2){
   const [a,b]=fractions;const [an,ad]=a.split('/'),[bn,bd]=b.split('/');
   setField('a_num',an);setField('a_den',ad);setField('b_num',bn);setField('b_den',bd);
-  const op=text.match(/[+−\-×÷]/);if(op)setField('operation',op[0]==='−'?'-':op[0]);
+  const op=text.match(/[+−\-×÷]/);if(op)setField('operation',op[0]==='-'?'−':op[0]);
  }else if(id==='compare_fractions'&&fractions.length>=2)setField('fractions',fractions.join('; '));
  else if(id==='simplify_algebra'){
   const candidate=window.AR_OCR_ASSISTANT?.extractMathCandidate?.(text)||'';
@@ -102,7 +102,7 @@ function analyze(){
  const text=question.value.trim();
  if(!text){classification.textContent='متن سؤال خالی است.';return;}
  const rule=classify(text);
- if(!rule){classification.textContent='نوع سؤال از روی واژه‌های موجود با اطمینان کافی تشخیص داده نشد. از فهرست نوع حل‌گر، روش مناسب را دستی انتخاب کن.';return;}
+ if(!rule){method.value='';fields.replaceChildren();classification.textContent='نوع سؤال از روی واژه‌های موجود با اطمینان کافی تشخیص داده نشد. از فهرست نوع حل‌گر، روش مناسب را دستی انتخاب کن.';return;}
  method.value=rule.id;renderFields();fillSuggestedValues(rule.id,text);
  classification.textContent='نوع احتمالی: '+(names[rule.id]||rule.id)+' · دلیل تشخیص: '+rule.why+'. اعداد استخراج‌شده پیشنهادی‌اند؛ قبل از حل، آن‌ها را با متن اصلی سؤال تطبیق بده.';
 }
@@ -129,7 +129,7 @@ function solve(){
   classification.textContent+=' نتیجه بر اساس داده‌های فعلی محاسبه شد؛ داده‌ها را با صورت سؤال مقایسه کن.';
  }catch(error){resultBox.textContent='حل انجام نشد: '+(error&&error.message?error.message:'ورودی نامعتبر است.');stepsBox.replaceChildren();}
 }
-Object.keys(specs).forEach(id=>method.add(new Option(names[id]||id,id)));
+method.add(new Option('ابتدا نوع مسئله را انتخاب کن',''));\nObject.keys(specs).forEach(id=>method.add(new Option(names[id]||id,id)));
 method.addEventListener('change',renderFields);
 classifyButton.addEventListener('click',analyze);
 solveButton.addEventListener('click',solve);
