@@ -1,4 +1,4 @@
-const CACHE_NAME = 'arcalculator-v20-cache-2';
+const CACHE_NAME = 'arcalculator-v20-cache-3';
 const APP_FILES = [
   './', './index.html', './VERSION.json', './lessons.js', './grade8_curriculum.js', './grade8_questions.js', './teacher_materials.js', './geometry_questions.js', './app.js', './ocr_assistant.js', './manifest.webmanifest', './teacher_resources/source_catalog.json',
   './icons/icon-192.png', './icons/icon-512.png', './icons/favicon-32.png',
