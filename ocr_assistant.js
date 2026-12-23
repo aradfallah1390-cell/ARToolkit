@@ -53,6 +53,25 @@ function contextBonus(previous,next,candidate){
  if(next&&contextPairs[candidate+'|'+normalizeWord(next)])bonus+=0.18;
  return bonus;
 }
+function repairTextSpacing(value){
+ const parts=Array.from(String(value||'').matchAll(/[\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF\\uFB50-\\uFDFF\\uFE70-\\uFEFF‌]+|\\s+|[^\\s]+/g),m=>m[0]);
+ const out=[];
+ for(let i=0;i<parts.length;i++){
+  const part=parts[i];
+  if(!/^[\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF\\uFB50-\\uFDFF\\uFE70-\\uFEFF‌]+$/.test(part)){out.push(part);continue;}
+  let joined='',best=null,bestEnd=i;
+  for(let j=i;j<Math.min(parts.length,i+11);j+=2){
+   const word=parts[j];
+   if(!word||! /^[\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF\\uFB50-\\uFDFF\\uFE70-\\uFEFF‌]+$/.test(word))break;
+   joined+=normalizeWord(word);
+   if(joined.length>=3&&frequencies.has(joined)){best=joined;bestEnd=j;}
+   if(j+1<parts.length&&parts[j+1].includes('\\n'))break;
+   if(j+2<parts.length&&!/^\\s+$/.test(parts[j+1]||''))break;
+  }
+  if(best){out.push(best);i=bestEnd;}else out.push(part);
+ }
+ return out.join('');
+}
 function findSuggestions(value){
  const text=String(value||'');
  const matches=Array.from(text.matchAll(/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF‌]+/g)).slice(0,240);
@@ -104,7 +123,15 @@ applyAllButton.addEventListener('click',()=>{
  ocrText.value=value;showSuggestions();
  if(status)status.textContent='پیشنهادهای انتخاب‌شده اعمال شدند؛ متن را با تصویر اصلی بررسی کن.';
 });
-ocrText.addEventListener('input',()=>{if(ocrText.value.trim())showSuggestions();else{currentSuggestions=[];if(correctionInfo)correctionInfo.hidden=true;if(correctionList)correctionList.replaceChildren();if(applyAllButton)applyAllButton.disabled=true;}});
+let spacingRepairTimer=null;
+ocrText.addEventListener('input',()=>{
+ if(spacingRepairTimer)clearTimeout(spacingRepairTimer);
+ spacingRepairTimer=setTimeout(()=>{
+  const before=ocrText.value,caret=ocrText.selectionStart,fixed=repairTextSpacing(before);
+  if(fixed!==before){ocrText.value=fixed;try{ocrText.setSelectionRange(Math.min(fixed.length,caret),Math.min(fixed.length,caret));}catch{}}
+  if(ocrText.value.trim())showSuggestions();else{currentSuggestions=[];if(correctionInfo)correctionInfo.hidden=true;if(correctionList)correctionList.replaceChildren();if(applyAllButton)applyAllButton.disabled=true;}
+ },420);
+});
 function setShapeEnabled(){
  shapeButton.disabled=!(imageCanvas.width>1&&imageCanvas.height>1&&$('#ocrImageWrap')&&!$('#ocrImageWrap').hidden);
 }
@@ -278,17 +305,5 @@ function extractMathCandidate(text){
  return candidate.length>=3?candidate:'';
 }
 const transferButton=$('#ocrSendToMath');
-if(transferButton&&solveChoice){
- transferButton.addEventListener('click',()=>{
-  if(!solveChoice.checked)return;
-  setTimeout(()=>{
-   const candidate=extractMathCandidate(ocrText.value);
-   const mathInput=$('#ocrMathInput'),solveButton=$('#ocrSolveEdited');
-   if(!candidate){if(status)status.textContent='عبارت عددی یا معادله به‌طور مطمئن از متن جدا نشد. عبارت را دستی در کادر حل وارد کن.';return;}
-   mathInput.value=candidate;mathInput.dispatchEvent(new Event('input',{bubbles:true}));
-   if(status)status.textContent='عبارت احتمالی استخراج شد و حل‌گر فعلی آن را بررسی می‌کند؛ پاسخ را با متن سؤال تطبیق بده.';
-   solveButton.click();
-  },0);
- });
-}
+window.AR_OCR_ASSISTANT={repairTextSpacing,findSuggestions,extractMathCandidate,normalizeWord};
 })();
