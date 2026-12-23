@@ -1,4 +1,4 @@
-const CACHE_NAME = 'arcalculator-v15-cache-1';
+const CACHE_NAME = 'arcalculator-v16-0-1-cache';
 const APP_FILES = [
   "./",
   "./index.html",

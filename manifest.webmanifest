@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "ARcalculator | آموزش و ابزارهای ریاضی",
+  "name": "ARcalculator 16.0.1 | آموزش و ابزارهای ریاضی",
   "short_name": "ARcalculator",
-  "description": "یک محیط فارسی و واکنش‌گرا برای گوشی و رایانه؛ با آموزش، محاسبات، هندسه، آزمون و OCR.",
+  "description": "محیط فارسی و واکنش‌گرا برای آموزش، محاسبه، هندسه، آزمون و OCR فارسی و نمادهای ریاضی.",
   "lang": "fa",
   "dir": "rtl",
   "start_url": "./index.html",
