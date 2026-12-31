@@ -502,10 +502,59 @@ const show=()=>{panel.hidden=!panel.hidden;toggle.setAttribute('aria-expanded',S
 نما: ${maxCount===1?'ندارد':modes.join('، ')}
 دامنه: ${s.at(-1)-s[0]}
 واریانس جامعه: ${variance}`;}catch(e){$('#statsResult').textContent='خطا: '+e.message}});
- $('#numberTheoryRun').addEventListener('click',()=>{let n=Math.trunc(num('#numberTheoryValue'));if(!Number.isSafeInteger(n)||n<1||n>1000000000){$('#numberTheoryResult').textContent='عدد صحیح بین ۱ تا ۱٬۰۰۰٬۰۰۰٬۰۰۰ وارد کن.';return}const original=n,f=[];for(let p=2;p*p<=n&&p<=31623;p+=(p===2?1:2)){if(n%p===0){let e=0;while(n%p===0){n/=p;e++}f.push(`${p}${e>1?'^'+e:''}`)}}if(n>1)f.push(String(n));let divisors=1;f.forEach(t=>{const z=t.split('^');divisors*=Number(z[1]||1)+1});$('#numberTheoryResult').textContent=`تجزیهٔ اول: ${original} = ${f.join(' × ')}
-تعداد شمارنده‌های مثبت: ${divisors}
+ $('#numberTheoryRun').addEventListener('click',()=>{
+   const original=num('#numberTheoryValue');
+   const result=$('#numberTheoryResult');
+   if(!Number.isSafeInteger(original)||original<1||original>1000000000){
+     result.textContent='عدد صحیح بین ۱ تا ۱٬۰۰۰٬۰۰۰٬۰۰۰ وارد کن.';return;
+   }
+   let n=original;const factors=[];
+   for(let p=2;p*p<=n&&p<=31623;p+=(p===2?1:2)){
+     if(n%p===0){let exponent=0;while(n%p===0){n/=p;exponent++}factors.push(`${p}${exponent>1?'^'+exponent:''}`)}
+   }
+   if(n>1)factors.push(String(n));
+   const divisors=[];
+   for(let d=1;d*d<=original;d++){
+     if(original%d===0){divisors.push(d);if(d!==original/d)divisors.push(original/d)}
+   }
+   divisors.sort((a,b)=>a-b);
+   const prime=original>1&&divisors.length===2;
+   result.textContent=`تجزیهٔ اول: ${original} = ${factors.length?factors.join(' × '):'۱'}
+تعداد شمارنده‌های مثبت: ${divisors.length}
+شمارنده‌ها: ${divisors.join(' ، ')}
 زوج: ${original%2===0?'بله':'خیر'}
-اول: ${f.length===1&&!f[0].includes('^')&&Number(f[0])===original?'بله':'خیر'}`});
+اول: ${prime?'بله':'خیر'}`;
+ });
+ $('#primeRangeRun').addEventListener('click',()=>{
+   const first=num('#primeRangeStart'),second=num('#primeRangeEnd');
+   const output=$('#primeRangeResult');
+   if(!Number.isSafeInteger(first)||!Number.isSafeInteger(second)||Math.abs(first)>1000000000||Math.abs(second)>1000000000){
+     output.textContent='دو عدد صحیح بین ۱-٬۰۰۰٬۰۰۰٬۰۰۰ و ۱٬۰۰۰٬۰۰۰٬۰۰۰ وارد کن.';return;
+   }
+   let low=Math.min(first,second),high=Math.max(first,second);
+   if(high-low>100000){output.textContent='فاصلهٔ دو عدد نباید بیشتر از ۱۰۰٬۰۰۰ باشد.';return;}
+   low=Math.max(2,low);
+   if(low>high){output.textContent='در این بازه عدد اولی وجود ندارد.';return;}
+   const limit=Math.floor(Math.sqrt(high));
+   const compositeBase=new Uint8Array(limit+1),basePrimes=[];
+   for(let p=2;p<=limit;p++){
+     if(!compositeBase[p]){
+       basePrimes.push(p);
+       if(p*p<=limit)for(let k=p*p;k<=limit;k+=p)compositeBase[k]=1;
+     }
+   }
+   const marked=new Uint8Array(high-low+1);
+   for(const p of basePrimes){
+     const begin=Math.max(p*p,Math.ceil(low/p)*p);
+     for(let k=begin;k<=high;k+=p)marked[k-low]=1;
+   }
+   const primes=[];
+   for(let i=0;i<marked.length;i++)if(!marked[i])primes.push(low+i);
+   output.textContent=primes.length
+     ? `تعداد اعداد اول: ${primes.length}
+${primes.join(' ، ')}`
+     : 'در این بازه عدد اولی پیدا نشد.';
+ });
  $('#linearRun').addEventListener('click',()=>{const [a,b,c,d]=['#eqA','#eqB','#eqC','#eqD'].map(num),coef=a-c,rhs=d-b;if(Math.abs(coef)<1e-12){$('#linearResult').textContent=Math.abs(rhs)<1e-12?'بی‌نهایت جواب دارد.':'جوابی ندارد.';return}const x=rhs/coef;$('#linearResult').textContent=`${a}x + ${b} = ${c}x + ${d}
 (${a}-${c})x = ${d}-${b}
 ${coef}x = ${rhs}
