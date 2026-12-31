@@ -529,7 +529,7 @@ const show=()=>{panel.hidden=!panel.hidden;toggle.setAttribute('aria-expanded',S
    const first=num('#primeRangeStart'),second=num('#primeRangeEnd');
    const output=$('#primeRangeResult');
    if(!Number.isSafeInteger(first)||!Number.isSafeInteger(second)||Math.abs(first)>1000000000||Math.abs(second)>1000000000){
-     output.textContent='دو عدد صحیح بین ۱-٬۰۰۰٬۰۰۰٬۰۰۰ و ۱٬۰۰۰٬۰۰۰٬۰۰۰ وارد کن.';return;
+     output.textContent='هر دو ورودی باید عدد صحیح باشند و قدر مطلقشان حداکثر ۱٬۰۰۰٬۰۰۰٬۰۰۰ باشد.';return;
    }
    let low=Math.min(first,second),high=Math.max(first,second);
    if(high-low>100000){output.textContent='فاصلهٔ دو عدد نباید بیشتر از ۱۰۰٬۰۰۰ باشد.';return;}
