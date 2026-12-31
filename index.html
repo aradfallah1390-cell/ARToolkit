@@ -370,6 +370,20 @@ body{background:radial-gradient(circle at 82% -10%,#15334a 0,transparent 34%),va
       <label class="field">عدد صحیح<input id="numberTheoryValue" type="number" dir="ltr" value="360"></label>
       <button class="btn primary" id="numberTheoryRun">تجزیه و شمارنده‌ها</button>
       <div class="result" id="numberTheoryResult">تجزیهٔ اول و شمارنده‌ها نمایش داده می‌شوند.</div>
+      <div class="prime-mini" style="margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:14px;background:#0d192a">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+          <h4 style="margin:0;color:var(--yellow)">دو ابزار کوچک اعداد اول</h4>
+          <span class="muted" style="font-size:11px">بدون نصب · داخل مرورگر</span>
+        </div>
+        <p class="muted" style="font-size:12px;margin:4px 0 10px">اعداد اول یک بازه را پیدا کن یا شمارنده‌های یک عدد را ببین.</p>
+        <div class="lesson-grid" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+          <label class="field">از عدد<input id="primeRangeStart" type="number" dir="ltr" value="1"></label>
+          <label class="field">تا عدد<input id="primeRangeEnd" type="number" dir="ltr" value="100"></label>
+        </div>
+        <button class="btn primary" id="primeRangeRun" style="width:100%;margin-top:9px">یافتن اعداد اول بازه</button>
+        <div class="result" id="primeRangeResult" style="max-height:125px;overflow:auto;margin-top:9px;direction:rtl;text-align:right">اعداد اول بازه اینجا نمایش داده می‌شوند.</div>
+        <p class="muted" style="font-size:10px;margin:8px 0 0">معرفی ایده: رهام صفری · کلاس ۸۰۴</p>
+      </div>
     </div>
     <div class="panel stack">
       <h3 style="color:var(--yellow);margin:0">حل معادلهٔ خطی</h3>
